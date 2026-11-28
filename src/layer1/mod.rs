@@ -127,6 +127,8 @@ pub mod notifications;
 pub mod pathfinding;
 /// Quarantine protocols (Spec 406).
 pub mod quarantine;
+/// Memory plague (Spec 437).
+pub mod memory_plague;
 /// Galactic tourism (Spec 408).
 pub mod tourism;
 /// Seasonal rhythms (Spring, Summer, Autumn, Winter).

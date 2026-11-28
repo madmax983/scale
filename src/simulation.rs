@@ -763,6 +763,14 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 437 The Memory Plague: transmission then erosion/cure.
+    schedule.add_systems(
+        (
+            crate::layer1::memory_plague::memory_plague_transmission_system,
+            crate::layer1::memory_plague::memory_plague_effects_system,
+        )
+            .chain(),
+    );
     // Spec 414 The Black Box: upload accrues -> collapse detection
     // fires Game Over -> the box is sealed -> inherited ruins spawn ->
     // decrypt restores. Chained so a collapse and its save land in the
@@ -829,6 +837,7 @@ fn init_simulation_resources(world: &mut World) {
     // Spec 406 Quarantine Protocols: designation/breach ledger
     // (first-tick pattern — the designation system reads it tick one).
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
+    world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
     // Spec 408 Galactic Tourism: ledger/policy + arrival event bus
     // (first-tick pattern).
     world.init_resource::<crate::layer1::tourism::TourismState>();
