@@ -1784,11 +1784,17 @@ pub fn beacon_migrant_arrival_bridge(
         &crate::layer1::core::map::GridPosition,
         With<crate::layer1::pop::Pop>,
     >,
+    // Spec 436: the Collection Sphere turns migrant ships away.
+    blockades: Query<&crate::layer2::trade::blockade::CollectionSphereBlockade>,
+    mut blockade_ledger: Option<
+        ResMut<crate::layer2::trade::blockade::BlockadeLedger>,
+    >,
 ) {
     use rand::seq::SliceRandom;
     use rand::Rng;
 
     let tick = sim_time.map_or(0, |t| t.tick);
+    let sphere_active = blockades.iter().any(|sphere| sphere.active);
     // Migrants arrive at the colony proper, not at the map origin: pick a
     // random living pop's tile so they land inside the pressurized habitat
     // instead of (0, 0), which may be vacuum.
@@ -1796,6 +1802,23 @@ pub fn beacon_migrant_arrival_bridge(
         pop_positions.iter().copied().collect();
 
     for event in events.read() {
+        // Spec 436: under a Collection Sphere blockade no migrant ship
+        // lands. The would-be arrivals are turned away at the sphere and
+        // counted in the blockade ledger; nobody spawns.
+        if sphere_active {
+            if let Some(ledger) = blockade_ledger.as_deref_mut() {
+                ledger.migrants_turned_away += u64::from(event.count);
+            }
+            chronicle_events.send(AddChronicleEvent {
+                text: format!(
+                    "BLOCKADE TURN-AWAY: a migrant ship carrying {} souls was refused at the Collection Sphere and burned for open space. Nobody new is coming while the debt stands.",
+                    event.count
+                ),
+                importance: EventImportance::Minor,
+            });
+            continue;
+        }
+
         let mut rng = rand::thread_rng();
 
         for _ in 0..event.count {
@@ -4370,6 +4393,78 @@ mod grid_overload_fire_tests {
         assert!(
             chronicle_texts(&mut world).is_empty(),
             "no chronicle for a repeat ignition on a burning tile"
+        );
+    }
+}
+
+#[cfg(test)]
+mod blockade_migrant_gate_tests {
+    use super::*;
+    use bevy::app::{App, Update};
+    use bevy::MinimalPlugins;
+    use crate::layer1::economy::remittances::MigrantArrivalEvent;
+    use crate::layer2::trade::blockade::{BlockadeLedger, CollectionSphereBlockade};
+
+    fn gate_app(with_sphere: bool) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        app.add_event::<MigrantArrivalEvent>();
+        app.add_event::<AddChronicleEvent>();
+        app.init_resource::<BlockadeLedger>();
+        app.add_systems(Update, beacon_migrant_arrival_bridge);
+        // A living colonist so un-blockaded migrants have a tile to land on.
+        app.world_mut()
+            .spawn(crate::layer1::PopBundle::random(5, 5, &mut rand::thread_rng()));
+        if with_sphere {
+            app.world_mut()
+                .spawn(CollectionSphereBlockade { active: true });
+        }
+        app.world_mut()
+            .resource_mut::<bevy_ecs::event::Events<MigrantArrivalEvent>>()
+            .send(MigrantArrivalEvent {
+                count: 3,
+                ..Default::default()
+            });
+        app
+    }
+
+    fn pop_count(app: &mut App) -> usize {
+        let mut query = app.world_mut().query::<&Pop>();
+        query.iter(app.world()).count()
+    }
+
+    #[test]
+    fn sphere_turns_migrant_ships_away() {
+        let mut app = gate_app(true);
+        app.update();
+        app.update();
+
+        assert_eq!(
+            pop_count(&mut app),
+            1,
+            "only the pre-existing colonist: the sphere landed nobody"
+        );
+        assert_eq!(
+            app.world().resource::<BlockadeLedger>().migrants_turned_away,
+            3,
+            "the turned-away migrants are counted in the blockade ledger"
+        );
+    }
+
+    #[test]
+    fn without_sphere_migrants_land_normally() {
+        let mut app = gate_app(false);
+        app.update();
+        app.update();
+
+        assert_eq!(
+            pop_count(&mut app),
+            4,
+            "colonist + 3 migrants when no sphere hangs overhead"
+        );
+        assert_eq!(
+            app.world().resource::<BlockadeLedger>().migrants_turned_away,
+            0
         );
     }
 }

@@ -698,6 +698,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "gallery" => print_gallery(world),
         "tide" => handle_tide_command(world, &parts),
         "mirror" => handle_mirror_command(world, &parts),
+        "blockade" => handle_blockade_command(world, &parts),
         "mirrors" => print_mirrors(world),
         "whisper" => handle_whisper_command(world, &parts),
         "dome" => handle_dome_command(world, &parts),
@@ -3487,6 +3488,18 @@ fn print_stats(world: &mut World) {
     let (mirror_count, mirror_hacked, mirror_power) =
         scale::layer2::orbital_mirrors::mirror_stats(world);
 
+    // Spec 436: Collection Sphere blockade census for STATS (panel: `blockade`).
+    let (sphere_val, colony_debt_val, seized_val, turned_val) = {
+        use scale::layer2::trade::blockade::{BlockadeLedger, ColonyDebt};
+        let sphere =
+            u64::from(scale::layer2::trade::blockade::collection_sphere_active(world));
+        let debt = world.get_resource::<ColonyDebt>().map_or(0.0, |d| d.amount);
+        let (seized, turned) = world
+            .get_resource::<BlockadeLedger>()
+            .map_or((0.0, 0), |l| (l.total_seized, l.migrants_turned_away));
+        (sphere, debt, seized, turned)
+    };
+
     // Spec 429: whispering-gallery census for STATS (panel: `gallery`).
     let (gallery_broadcasts, domes) = {
         use scale::layer1::social::whispering_gallery::{
@@ -3775,7 +3788,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={}",
         tick,
         scenario,
         pops,
@@ -4006,6 +4019,10 @@ fn print_stats(world: &mut World) {
         mirror_count,
         mirror_hacked,
         mirror_power,
+        sphere_val,
+        colony_debt_val,
+        seized_val,
+        turned_val,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -7861,6 +7878,11 @@ fn print_help() {
                     "mirror",
                     "[spawn [x] [y] [intensity]|hack|disable|threat <0..1>]",
                     "Orbital solar mirrors: seed an array over a tile, force a hack, order a Command Center shutdown, set hack threat pressure (Spec 435)",
+                ),
+                (
+                    "blockade",
+                    "[debt <amount>|arrive [cargo] [faction]]",
+                    "The Debt Collector's Blockade: Collection Sphere status, set the colony's megacorp debt, send an inbound trade ship (Spec 436)",
                 ),
                 (
                     "mirrors",
@@ -13107,6 +13129,55 @@ fn handle_mirror_command(world: &mut World, parts: &[&str]) {
         _ => {
             println!("MIRROR usage: mirror [spawn [x] [y] [intensity]|hack|disable|threat <0..1>]")
         }
+    }
+}
+
+/// Spec 436: Collection Sphere blockade controls (headless `blockade`).
+fn handle_blockade_command(world: &mut World, parts: &[&str]) {
+    use scale::layer2::trade::blockade::{
+        blockade_status_label, BlockadeLedger, ColonyDebt, TradeShipArrivalEvent,
+    };
+    world.init_resource::<ColonyDebt>();
+    world.init_resource::<BlockadeLedger>();
+    world.init_resource::<bevy_ecs::event::Events<TradeShipArrivalEvent>>();
+    match parts.get(1).copied() {
+        None => {
+            let label = blockade_status_label(world);
+            let debt = world.resource::<ColonyDebt>();
+            println!(
+                "BLOCKADE {} — debt {:.0} / threshold {:.0}. Subcommands: blockade debt <amount>, blockade arrive [cargo] [faction]",
+                label, debt.amount, debt.threshold
+            );
+        }
+        Some("debt") => {
+            if let Some(amount) = parts.get(2).and_then(|s| s.parse::<f32>().ok()) {
+                let amount = amount.max(0.0);
+                world.resource_mut::<ColonyDebt>().amount = amount;
+                println!(
+                    "BLOCKADE colony debt set to {amount:.0} — run `tick 1` and watch for the sphere"
+                );
+            } else {
+                println!("BLOCKADE usage: blockade debt <amount>");
+            }
+        }
+        Some("arrive") => {
+            let cargo: f32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(5000.0);
+            let faction = parts
+                .get(3)
+                .copied()
+                .unwrap_or("Independent Merchants")
+                .to_string();
+            world
+                .resource_mut::<bevy_ecs::event::Events<TradeShipArrivalEvent>>()
+                .send(TradeShipArrivalEvent {
+                    cargo_value: cargo,
+                    faction: faction.clone(),
+                });
+            println!(
+                "BLOCKADE a {faction} trade ship (cargo {cargo:.0}) is inbound — run `tick 1`, then `blockade` / `stats`"
+            );
+        }
+        _ => println!("BLOCKADE usage: blockade [debt <amount>|arrive [cargo] [faction]]"),
     }
 }
 

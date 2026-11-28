@@ -554,6 +554,8 @@ pub fn setup_world_with_config(#[allow(unused_variables)] config: SetupConfig) -
     world.init_resource::<crate::layer1::geology::tectonic::TectonicStress>();
     world.init_resource::<crate::layer1::tech::infinite_archive::Archive>();
     world.init_resource::<crate::layer2::trade::blockade::ColonyDebt>();
+    world.init_resource::<crate::layer2::trade::blockade::BlockadeLedger>();
+    world.init_resource::<Events<crate::layer2::trade::blockade::TradeInterceptionEvent>>();
     world.init_resource::<crate::layer2::thermal::ThermalSignature>();
     world.init_resource::<Events<crate::layer1::medical::PatientTreated>>();
     world.init_resource::<Events<crate::layer1::haunted_assembly_lines::PopDiedInAccidentEvent>>();

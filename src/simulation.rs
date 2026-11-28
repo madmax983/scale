@@ -1512,6 +1512,8 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer3::diplomacy::galactic_games::FactionInfluences>();
     world.init_resource::<crate::layer3::diplomacy::galactic_games::GalacticGamesEvent>();
     world.init_resource::<crate::layer2::trade::blockade::ColonyDebt>();
+    world.init_resource::<crate::layer2::trade::blockade::BlockadeLedger>();
+    world.init_resource::<Events<crate::layer2::trade::blockade::TradeInterceptionEvent>>();
 
     world.init_resource::<Events<crate::layer2::phantom::SpawnGhostFleetEvent>>();
     world.init_resource::<Events<crate::layer2::silent_mutiny::SensorGlitchEvent>>();
@@ -2379,6 +2381,8 @@ fn register_simulation_extended_systems(schedule: &mut Schedule) {
         crate::layer2::trade::blockade::debt_blockade_system,
         crate::layer2::trade::blockade::blockade_interception_system
             .after(crate::layer2::trade::blockade::debt_blockade_system),
+        crate::layer2::trade::blockade::blockade_unrest_system
+            .after(crate::layer2::trade::blockade::blockade_interception_system),
         crate::layer3::events::debt_prison::check_bailout_condition_system
             .after(crate::layer2::trade::blockade::blockade_interception_system),
         crate::layer3::events::debt_prison::process_bailout_acceptance_system
@@ -2944,6 +2948,8 @@ mod tests {
         world.init_resource::<Events<crate::layer2::trade::routes::TradeRouteExecutedEvent>>();
         world.init_resource::<Events<crate::layer2::trade::escape_velocity::LaunchShipEvent>>();
         world.init_resource::<crate::layer2::trade::blockade::ColonyDebt>();
+        world.init_resource::<crate::layer2::trade::blockade::BlockadeLedger>();
+        world.init_resource::<Events<crate::layer2::trade::blockade::TradeInterceptionEvent>>();
 
         world.init_resource::<Events<crate::layer3::events::debt_prison::BailoutOfferEvent>>();
         world.init_resource::<Events<crate::layer3::events::debt_prison::AcceptBailoutEvent>>();
