@@ -129,6 +129,8 @@ pub mod pathfinding;
 pub mod quarantine;
 /// Memory plague (Spec 437).
 pub mod memory_plague;
+/// Subterranean sea (Spec 439).
+pub mod subterranean_sea;
 /// Galactic tourism (Spec 408).
 pub mod tourism;
 /// Seasonal rhythms (Spring, Summer, Autumn, Winter).

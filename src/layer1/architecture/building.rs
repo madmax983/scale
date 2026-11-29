@@ -384,6 +384,9 @@ pub enum BuildingType {
     /// Quantum entanglement pad: instant travel to a linked pad at a
     /// stress / dissociation / energy cost (Spec 432).
     QuantumPad,
+    /// Water pump: safely harnesses an abyssal sea tile's water
+    /// (Spec 439: The Subterranean Sea).
+    WaterPump,
 }
 
 impl BuildingType {
@@ -578,7 +581,7 @@ impl BuildingType {
             Self::Nanoforge => false,
             Self::School | Self::MediaStation => false,
             Self::Mainframe | Self::CommsRelay => false,
-            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad => false,
+            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump => false,
             Self::Archive | Self::ArchiveOfRegret => true,
         }
     }
@@ -658,6 +661,7 @@ impl BuildingType {
             | Self::Heater
             | Self::ServerBank
             | Self::CommandCenter
+            | Self::WaterPump
             | Self::AICore => Some(Tech::MetalWorking),
             Self::Tavern | Self::Statue | Self::GrandDome => Some(Tech::SocialStructures),
             Self::Tower => Some(Tech::Masonry),
@@ -768,6 +772,7 @@ impl BuildingType {
             Self::ArchiveOfRegret => "Archive of Regret",
             Self::GrandDome => "Grand Dome",
             Self::QuantumPad => "Quantum Pad",
+            Self::WaterPump => "Water Pump",
         }
     }
 
@@ -842,6 +847,7 @@ impl BuildingType {
             Self::ArchiveOfRegret => '▦',
             Self::GrandDome => '◎',
             Self::QuantumPad => 'Q',
+            Self::WaterPump => 'w',
         }
     }
 
@@ -1250,6 +1256,11 @@ impl BuildingType {
                 hyper_alloys: 5.0,
                 ..ColonyResources::zeroed()
             },
+            Self::WaterPump => ColonyResources {
+                metal: 15.0,
+                stone: 5.0,
+                ..ColonyResources::zeroed()
+            },
         }
     }
 
@@ -1584,6 +1595,15 @@ fn configure_building_components(entity: &mut EntityWorldMut, building_type: Bui
         }
         // Spec 432: a Quantum Pad carries its link component, a charged
         // battery (each jump discharges it), and a small grid draw.
+        // Spec 439: a Water Pump carries its pump marker (the
+        // subterranean-sea pump system draws through it) and draws
+        // a small grid load.
+        BuildingType::WaterPump => {
+            entity.insert((
+                crate::layer1::subterranean_sea::WaterPump,
+                PowerConsumer { demand: 2.0, active: true },
+            ));
+        }
         BuildingType::QuantumPad => {
             entity.insert((
                 crate::layer1::quantum_commute::QuantumPad::default(),

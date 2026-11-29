@@ -516,6 +516,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "recall" => handle_recall_command(world, &parts),
         "recalls" => print_recalls(world),
         "fools" => handle_fools_command(world, &parts),
+        "subsea" => print_subsea(world),
+        "breach" => handle_breach_command(world, &parts),
         "bot" => handle_bot_command(world, &parts),
         "fluid" => handle_fluid_command(world, &parts),
         "fluids" => print_fluids(world),
@@ -3506,6 +3508,8 @@ fn print_stats(world: &mut World) {
 
     // Spec 437: memory plague census for STATS (panel: `plagues`).
     let plague_val = scale::layer1::memory_plague::plague_census(world);
+    // Spec 439: subterranean sea census for STATS (sea/flooded/predators).
+    let (subsea_val, subflood_val, subpred_val) = scale::layer1::subterranean_sea::subsea_census(world);
     // Spec 438: atmospheric tether census for STATS (panel: `atmtethers`).
     let (atmtethers_val, atmgas_val, atmsnaps_val, atmcollisions_val) =
         scale::layer2::atmospheric_tethers::tether_stats(world);
@@ -3797,7 +3801,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={}",
         tick,
         scenario,
         pops,
@@ -4033,6 +4037,9 @@ fn print_stats(world: &mut World) {
         seized_val,
         turned_val,
         plague_val,
+        subsea_val,
+        subflood_val,
+        subpred_val,
         atmtethers_val,
         atmgas_val,
         atmsnaps_val,
@@ -10144,6 +10151,44 @@ fn handle_stance_command(world: &mut World, parts: &[&str]) {
         "MACHINE AWAKENING",
         &format!("Colony stance toward awakened machines: {current}.\nUsage: `stance embrace` or `stance suppress`."),
         Some(comfy_table::Color::Cyan),
+        Some(comfy_table::Attribute::Bold),
+    );
+}
+
+fn print_subsea(world: &mut World) {
+    let (sea, flooded, predators) = scale::layer1::subterranean_sea::subsea_census(world);
+    let state = world
+        .get_resource::<scale::layer1::subterranean_sea::SubterraneanSeaState>()
+        .copied()
+        .unwrap_or_default();
+    print_dashboard_panel(
+        "SUBTERRANEAN SEA",
+        &format!(
+            "sea_tiles={sea} flooded={flooded} predators={predators} breaches={} floods={} water_pumped={:.1}",
+            state.breaches, state.floods, state.water_pumped
+        ),
+        Some(comfy_table::Color::Blue),
+        Some(comfy_table::Attribute::Bold),
+    );
+}
+
+/// Debug: mine a deep tile and breach the sea (Spec 439).
+/// Usage: `breach [x] [y] [mining_level]` — level >= 3 is a safe breach.
+fn handle_breach_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::map::GridPosition;
+    use scale::layer1::subterranean_sea::{BreachSkill, TerrainGridTile};
+    let x: i32 = parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(5);
+    let y: i32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(5);
+    let level: u32 = parts.get(3).and_then(|s| s.parse().ok()).unwrap_or(0);
+    world.spawn((
+        TerrainGridTile { depth: 100, mined: true },
+        BreachSkill { mining_level: level },
+        GridPosition { x, y },
+    ));
+    print_dashboard_panel(
+        "SUBTERRANEAN SEA",
+        &format!("Deep mining at ({x}, {y}) by a level-{level} miner. The rock groans..."),
+        Some(comfy_table::Color::Blue),
         Some(comfy_table::Attribute::Bold),
     );
 }

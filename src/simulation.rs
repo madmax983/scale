@@ -771,6 +771,19 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 439 The Subterranean Sea: discovery -> flooding -> seep ->
+    // pump sync/harvest -> predator emergence.
+    schedule.add_systems(
+        (
+            crate::layer1::subterranean_sea::subterranean_sea_discovery_system,
+            crate::layer1::subterranean_sea::subterranean_sea_flooding_system,
+            crate::layer1::subterranean_sea::subterranean_sea_water_system,
+            crate::layer1::subterranean_sea::subterranean_sea_pump_sync_system,
+            crate::layer1::subterranean_sea::subterranean_sea_pump_system,
+            crate::layer1::subterranean_sea::subterranean_sea_predator_system,
+        )
+            .chain(),
+    );
     // Spec 438 Atmospheric Harvesting Tethers: harvest -> weather
     // damage (snaps emit kinetic events) -> kinetic damage applies ->
     // trade-ship obstruction rolls.
@@ -853,6 +866,7 @@ fn init_simulation_resources(world: &mut World) {
     // (first-tick pattern — the designation system reads it tick one).
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
+    world.init_resource::<crate::layer1::subterranean_sea::SubterraneanSeaState>();
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
     world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();
     world.init_resource::<Events<crate::layer2::atmospheric_tethers::KineticDamageEvent>>();
