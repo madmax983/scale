@@ -452,6 +452,11 @@ fn default_max_core_gems() -> f32 {
     50.0
 }
 
+/// Default rare-gas cap for saves written before Spec 438.
+fn default_max_rare_gases() -> f32 {
+    50.0
+}
+
 /// Every `ColonyResources` field, mirrored 1:1.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[allow(missing_docs)]
@@ -527,6 +532,12 @@ pub struct ColonyResourcesSave {
     /// Spec 422: Core-Gem storage cap.
     #[serde(default = "default_max_core_gems")]
     pub max_core_gems: f32,
+    /// Spec 438: rare gases from atmospheric harvesting tethers.
+    #[serde(default)]
+    pub rare_gases: f32,
+    /// Spec 438: rare-gas storage cap.
+    #[serde(default = "default_max_rare_gases")]
+    pub max_rare_gases: f32,
     /// Spec 1384: colony EVA suit pool.
     pub eva_suits: f32,
     /// Spec 1384: colony EVA suit pool cap.
@@ -599,6 +610,8 @@ impl From<&ColonyResources> for ColonyResourcesSave {
             max_ancient_tech: r.max_ancient_tech,
             core_gems: r.core_gems,
             max_core_gems: r.max_core_gems,
+            rare_gases: r.rare_gases,
+            max_rare_gases: r.max_rare_gases,
             eva_suits: r.eva_suits,
             max_eva_suits: r.max_eva_suits,
         }
@@ -671,6 +684,8 @@ impl From<&ColonyResourcesSave> for ColonyResources {
             max_ancient_tech: s.max_ancient_tech,
             core_gems: s.core_gems,
             max_core_gems: s.max_core_gems,
+            rare_gases: s.rare_gases,
+            max_rare_gases: s.max_rare_gases,
             eva_suits: s.eva_suits,
             max_eva_suits: s.max_eva_suits,
         }

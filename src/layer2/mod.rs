@@ -103,6 +103,8 @@ pub mod mycelial_network;
 
 pub mod orbital_mirrors;
 pub use orbital_mirrors::*;
+/// Atmospheric harvesting tethers (Spec 438).
+pub mod atmospheric_tethers;
 pub mod culture;
 pub mod diaspora;
 pub mod sensors;

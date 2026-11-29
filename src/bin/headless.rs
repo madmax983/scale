@@ -700,6 +700,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "mirror" => handle_mirror_command(world, &parts),
         "blockade" => handle_blockade_command(world, &parts),
         "plague" => handle_plague_command(world, &parts),
+        "atmtether" => handle_atmtether_command(world, &parts),
+        "atmtethers" => print_atmtethers(world),
         "plagues" => print_plagues(world),
         "mirrors" => print_mirrors(world),
         "whisper" => handle_whisper_command(world, &parts),
@@ -3504,6 +3506,9 @@ fn print_stats(world: &mut World) {
 
     // Spec 437: memory plague census for STATS (panel: `plagues`).
     let plague_val = scale::layer1::memory_plague::plague_census(world);
+    // Spec 438: atmospheric tether census for STATS (panel: `atmtethers`).
+    let (atmtethers_val, atmgas_val, atmsnaps_val, atmcollisions_val) =
+        scale::layer2::atmospheric_tethers::tether_stats(world);
         // Spec 429: whispering-gallery census for STATS (panel: `gallery`).
     let (gallery_broadcasts, domes) = {
         use scale::layer1::social::whispering_gallery::{
@@ -3792,7 +3797,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={}",
         tick,
         scenario,
         pops,
@@ -4028,6 +4033,10 @@ fn print_stats(world: &mut World) {
         seized_val,
         turned_val,
         plague_val,
+        atmtethers_val,
+        atmgas_val,
+        atmsnaps_val,
+        atmcollisions_val,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -13135,6 +13144,57 @@ fn handle_mirror_command(world: &mut World, parts: &[&str]) {
             println!("MIRROR usage: mirror [spawn [x] [y] [intensity]|hack|disable|threat <0..1>]")
         }
     }
+}
+
+/// Spec 438: Atmospheric Harvesting Tether controls (headless
+/// `atmtether` / `atmtethers`).
+fn handle_atmtether_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::map::GridPosition;
+    use scale::layer2::atmospheric_tethers::{
+        reinforce_tethers, retract_tethers, AtmosphericTether, TetherState,
+    };
+    world.init_resource::<TetherState>();
+    world.init_resource::<scale::layer1::resources::ColonyResources>();
+    match parts.get(1).copied() {
+        None => print_atmtethers(world),
+        Some("spawn") => {
+            let x: i32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(40);
+            let y: i32 = parts.get(3).and_then(|s| s.parse().ok()).unwrap_or(40);
+            let efficiency: f32 = parts
+                .get(4)
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(scale::layer2::atmospheric_tethers::TETHER_DEFAULT_EFFICIENCY);
+            let entity = world
+                .spawn((AtmosphericTether::new(efficiency), GridPosition { x, y }))
+                .id();
+            println!(
+                "ATMTETHER spawned tether (entity {:?}) at ({x},{y}) efficiency {efficiency:.1} — run `tick` to harvest; storms wear it down.",
+                entity
+            );
+        }
+        Some("reinforce") => {
+            let n = reinforce_tethers(world);
+            println!("ATMTETHER reinforced {n} tether(s) (metal spent per tether; fail-closed when the stockpile cannot pay).");
+        }
+        Some("retract") => {
+            let n = retract_tethers(world);
+            println!("ATMTETHER retracted {n} tether(s) safely (no snap, no kinetic damage).");
+        }
+        Some(_) => {
+            println!("ATMTETHER usage: atmtether | atmtether spawn [x y] [efficiency] | atmtether reinforce | atmtether retract")
+        }
+    }
+}
+
+fn print_atmtethers(world: &mut World) {
+    use scale::layer2::atmospheric_tethers::{tether_stats, TetherState};
+    world.init_resource::<TetherState>();
+    let (standing, gas, snaps, collisions) = tether_stats(world);
+    let s = world.resource::<TetherState>();
+    println!(
+        "ATMTETHER standing={} rare_gases={:.1} total_harvested={:.1} snaps={} collisions={} arrivals={}",
+        standing, gas, s.total_gas_harvested, snaps, collisions, s.arrivals_seen
+    );
 }
 
 /// Spec 437: Memory Plague controls (headless `plague` / `plagues`).

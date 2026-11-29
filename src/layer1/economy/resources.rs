@@ -93,6 +93,10 @@ pub enum ResourceType {
     /// (Spec 422); deliberately untradeable and unusable as a
     /// building cost (the Organs/DarkMote/AncientTech pattern).
     CoreGem,
+    /// Rare gases siphoned from the upper atmosphere by harvesting
+    /// tethers (Spec 438); deliberately untradeable and unusable as
+    /// a building cost (the Organs/DarkMote/CoreGem pattern).
+    RareGas,
 }
 
 /// Event emitted when a resource is mined.
@@ -277,6 +281,10 @@ pub struct ColonyResources {
     pub core_gems: f32,
     /// Maximum Core-Gem storage capacity.
     pub max_core_gems: f32,
+    /// Rare gases harvested from the upper atmosphere (Spec 438).
+    pub rare_gases: f32,
+    /// Maximum rare-gas storage capacity.
+    pub max_rare_gases: f32,
     /// Maximum dark mote storage capacity.
     pub max_dark_motes: f32,
     /// Maximum ancient tech storage capacity.
@@ -359,6 +367,8 @@ impl Default for ColonyResources {
             max_ancient_tech: 50.0,
             core_gems: 0.0,
             max_core_gems: 50.0,
+            rare_gases: 0.0,
+            max_rare_gases: 50.0,
             eva_suits: 0.0,
             max_eva_suits: 50.0,
         }
@@ -434,6 +444,8 @@ impl Mul<f32> for ColonyResources {
             max_ancient_tech: self.max_ancient_tech,
             core_gems: (self.core_gems * rhs).ceil(),
             max_core_gems: self.max_core_gems,
+            rare_gases: (self.rare_gases * rhs).ceil(),
+            max_rare_gases: self.max_rare_gases,
             eva_suits: (self.eva_suits * rhs).ceil(),
             max_eva_suits: self.max_eva_suits,
         }
@@ -511,6 +523,8 @@ impl ColonyResources {
             max_ancient_tech: 0.0,
             core_gems: 0.0,
             max_core_gems: 0.0,
+            rare_gases: 0.0,
+            max_rare_gases: 0.0,
             eva_suits: 0.0,
             max_eva_suits: 0.0,
         }
@@ -687,6 +701,13 @@ impl ColonyResources {
     pub fn add_core_gems(&mut self, amount: f32) {
         if amount.is_finite() {
             self.core_gems = (self.core_gems + amount).clamp(0.0, self.max_core_gems);
+        }
+    }
+
+    /// Adds rare gases, clamping to the maximum capacity (Spec 438).
+    pub fn add_rare_gases(&mut self, amount: f32) {
+        if amount.is_finite() {
+            self.rare_gases = (self.rare_gases + amount).clamp(0.0, self.max_rare_gases);
         }
     }
 
@@ -932,6 +953,9 @@ impl ColonyResources {
             ResourceType::CoreGem => {
                 self.core_gems = (self.core_gems - amount).max(0.0);
             }
+            ResourceType::RareGas => {
+                self.rare_gases = (self.rare_gases - amount).max(0.0);
+            }
         }
     }
 
@@ -963,6 +987,7 @@ impl ColonyResources {
             ResourceType::DarkMote => self.max_dark_motes,
             ResourceType::AncientTech => self.max_ancient_tech,
             ResourceType::CoreGem => self.max_core_gems,
+            ResourceType::RareGas => self.max_rare_gases,
         }
     }
 
@@ -992,6 +1017,7 @@ impl ColonyResources {
             ResourceType::DarkMote => self.dark_motes,
             ResourceType::AncientTech => self.ancient_tech,
             ResourceType::CoreGem => self.core_gems,
+            ResourceType::RareGas => self.rare_gases,
         }
     }
 
@@ -1043,6 +1069,7 @@ impl ColonyResources {
             ResourceType::DarkMote => self.dark_motes < self.max_dark_motes,
             ResourceType::AncientTech => self.ancient_tech < self.max_ancient_tech,
             ResourceType::CoreGem => self.core_gems < self.max_core_gems,
+            ResourceType::RareGas => self.rare_gases < self.max_rare_gases,
         }
     }
 
@@ -1081,6 +1108,7 @@ impl ColonyResources {
             }
             ResourceType::AncientTech => self.add_ancient_tech(amount),
             ResourceType::CoreGem => self.add_core_gems(amount),
+            ResourceType::RareGas => self.add_rare_gases(amount),
         }
     }
 

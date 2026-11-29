@@ -771,6 +771,21 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 438 Atmospheric Harvesting Tethers: harvest -> weather
+    // damage (snaps emit kinetic events) -> kinetic damage applies ->
+    // trade-ship obstruction rolls.
+    schedule.add_systems(
+        (
+            crate::layer2::atmospheric_tethers::tether_harvest_system,
+            crate::layer2::atmospheric_tethers::tether_weather_damage_system,
+            crate::layer2::atmospheric_tethers::kinetic_damage_system,
+            crate::layer2::atmospheric_tethers::tether_collision_system,
+        )
+            .chain(),
+    );
+    schedule.add_systems((update_event_buffer::<
+        crate::layer2::atmospheric_tethers::KineticDamageEvent,
+    >,));
     // Spec 414 The Black Box: upload accrues -> collapse detection
     // fires Game Over -> the box is sealed -> inherited ruins spawn ->
     // decrypt restores. Chained so a collapse and its save land in the
@@ -838,6 +853,9 @@ fn init_simulation_resources(world: &mut World) {
     // (first-tick pattern — the designation system reads it tick one).
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
+    // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
+    world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();
+    world.init_resource::<Events<crate::layer2::atmospheric_tethers::KineticDamageEvent>>();
     // Spec 408 Galactic Tourism: ledger/policy + arrival event bus
     // (first-tick pattern).
     world.init_resource::<crate::layer1::tourism::TourismState>();
