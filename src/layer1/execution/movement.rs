@@ -262,8 +262,11 @@ fn process_single_movement(
     let target_pos = mt.target_position;
     let action = mt.for_action;
 
-    // Check pre-move adjacency for work
-    if check_work_adjacency(
+    // Check pre-move adjacency: an unwalkable target tile can never be
+    // occupied, so Manhattan-adjacency IS arrival for every action
+    // (previously Work/Repair only — every other action stalled forever
+    // on the adjacent tile; balance-report 2026-11-29).
+    if check_adjacency_arrival(
         *current_pos,
         target_pos,
         action,
@@ -418,8 +421,8 @@ fn process_single_movement(
         commands.entity(pop_entity).remove::<DetourPath>();
     }
 
-    // Check post-move adjacency for work
-    if check_work_adjacency(
+    // Check post-move adjacency for unwalkable targets (all actions)
+    if check_adjacency_arrival(
         new_pos,
         target_pos,
         action,
@@ -436,10 +439,10 @@ fn process_single_movement(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn check_work_adjacency(
+pub(crate) fn check_adjacency_arrival(
     current_pos: GridPosition,
     target_pos: GridPosition,
-    action: ActionType,
+    _action: ActionType,
     terrain: &TerrainGrid,
     occupied: Option<&OccupiedTiles>,
     buildings: &Query<(
@@ -452,14 +455,9 @@ pub(crate) fn check_work_adjacency(
     pop_entity: Entity,
     pop_role: Option<Role>,
 ) -> bool {
-    if action != ActionType::Work
-        && action != ActionType::Repair
-        && action != ActionType::ScrawlMemeticSigil
-        && action != ActionType::MemeticObsession
-    {
-        return false;
-    }
-
+    // Arrival by adjacency applies to EVERY action, but only when the
+    // target tile itself is unwalkable: walkable targets still require
+    // exact occupation (checked by the caller before/after this).
     if is_tile_walkable(
         terrain,
         occupied,

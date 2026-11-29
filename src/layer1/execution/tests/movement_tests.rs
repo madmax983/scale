@@ -1,6 +1,6 @@
 use super::setup_world;
 use crate::layer1::actions::{AssignedTo, AssignmentType};
-use crate::layer1::building::{Building, BuildingType};
+use crate::layer1::building::{Building, BuildingType, OccupiedTiles};
 use crate::layer1::execution::components::{AtTarget, MovementTarget};
 use crate::layer1::execution::movement::{
     cleanup_previous_assignment_system, movement_system, process_start_plan_system,
@@ -728,4 +728,128 @@ fn test_movement_enclosed_target_fails_closed_without_entering_rock() {
     }
     assert!(!path.contains(&(8, 8)), "path={path:?}");
     assert!(world.get::<AtTarget>(pop).is_none());
+}
+
+
+// --- Arrival semantics: unwalkable targets (balance-report 2026-11-29) ---
+// Non-Work actions used to arrive ONLY on the exact target tile. Targets
+// on unwalkable building tiles (e.g. Housing) can never be occupied, so
+// pops stalled forever on the adjacent tile the Item-94 detour delivered
+// them to. Arrival must accept Manhattan-adjacency for ANY action when
+// the target tile is unwalkable, and must stay exact for walkable targets.
+
+fn unwalkable_housing_world() -> (World, Entity) {
+    let mut world = setup_world();
+    world
+        .resource_mut::<OccupiedTiles>()
+        .0
+        .insert((5, 5));
+    let target = world
+        .spawn((
+            Building {
+                building_type: BuildingType::Housing,
+            },
+            GridPosition { x: 5, y: 5 },
+            Housing::default(),
+        ))
+        .id();
+    (world, target)
+}
+
+#[test]
+fn test_movement_arrives_adjacent_to_unwalkable_target_for_farm() {
+    let (mut world, target) = unwalkable_housing_world();
+    let pop = world
+        .spawn((
+            Pop,
+            GridPosition { x: 2, y: 5 },
+            MovementTarget {
+                target_entity: target,
+                target_position: GridPosition { x: 5, y: 5 },
+                for_action: ActionType::Farm,
+            },
+        ))
+        .id();
+    let path = run_movement_collecting_path(&mut world, pop, 20);
+    assert!(
+        !path.contains(&(5, 5)),
+        "pop must never enter the unwalkable target tile, path={path:?}"
+    );
+    let pos = world.get::<GridPosition>(pop).unwrap();
+    assert_eq!(
+        (pos.x, pos.y),
+        (4, 5),
+        "pop should stop adjacent to the unwalkable target, path={path:?}"
+    );
+    assert!(
+        world.get::<AtTarget>(pop).is_some(),
+        "Farm pop adjacent to unwalkable target must arrive, path={path:?}"
+    );
+}
+
+#[test]
+fn test_movement_already_adjacent_to_unwalkable_target_arrives_next_tick() {
+    for action in [
+        ActionType::Farm,
+        ActionType::Clean,
+        ActionType::FetchSuit,
+        ActionType::FetchTool,
+        ActionType::SatisfyRest,
+        ActionType::Haul,
+        ActionType::Warden,
+        ActionType::Work,
+        ActionType::Repair,
+    ] {
+        let (mut world, target) = unwalkable_housing_world();
+        let pop = world
+            .spawn((
+                Pop,
+                GridPosition { x: 4, y: 5 },
+                MovementTarget {
+                    target_entity: target,
+                    target_position: GridPosition { x: 5, y: 5 },
+                    for_action: action,
+                },
+            ))
+            .id();
+        world.run_system_once(movement_system).unwrap();
+        let pos = world.get::<GridPosition>(pop).unwrap();
+        assert_eq!(
+            (pos.x, pos.y),
+            (4, 5),
+            "{action:?}: pop already adjacent must not move or enter target"
+        );
+        assert!(
+            world.get::<AtTarget>(pop).is_some(),
+            "{action:?}: pop already adjacent to unwalkable target must arrive next tick"
+        );
+    }
+}
+
+#[test]
+fn test_movement_walkable_target_still_requires_exact_arrival() {
+    let mut world = setup_world();
+    let target = world.spawn(GridPosition { x: 5, y: 5 }).id();
+    let pop = world
+        .spawn((
+            Pop,
+            GridPosition { x: 3, y: 5 },
+            MovementTarget {
+                target_entity: target,
+                target_position: GridPosition { x: 5, y: 5 },
+                for_action: ActionType::Farm,
+            },
+        ))
+        .id();
+    world.run_system_once(movement_system).unwrap();
+    let pos = world.get::<GridPosition>(pop).unwrap();
+    assert_eq!((pos.x, pos.y), (4, 5));
+    assert!(
+        world.get::<AtTarget>(pop).is_none(),
+        "adjacent to a WALKABLE target is not arrival"
+    );
+    world.run_system_once(movement_system).unwrap();
+    let pos = world.get::<GridPosition>(pop).unwrap();
+    assert_eq!((pos.x, pos.y), (5, 5));
+    assert!(world.get::<AtTarget>(pop).is_some());
 }
