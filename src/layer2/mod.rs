@@ -105,6 +105,8 @@ pub mod orbital_mirrors;
 pub use orbital_mirrors::*;
 /// Atmospheric harvesting tethers (Spec 438).
 pub mod atmospheric_tethers;
+/// Solar sail catapults (Spec 440).
+pub mod solar_catapult;
 pub mod culture;
 pub mod diaspora;
 pub mod sensors;

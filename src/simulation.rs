@@ -799,6 +799,20 @@ pub fn build_simulation_schedule() -> Schedule {
     schedule.add_systems((update_event_buffer::<
         crate::layer2::atmospheric_tethers::KineticDamageEvent,
     >,));
+    // Spec 440 Solar Sail Catapults: solar weather (flare spikes,
+    // decay, warning) -> the catch (free cargo, or a miss under a
+    // spike) -> missed pods bombard through the explosion pipeline.
+    schedule.add_systems(
+        (
+            crate::layer2::solar_catapult::solar_weather_system,
+            crate::layer2::solar_catapult::solar_catapult_system,
+            crate::layer2::solar_catapult::kinetic_bombardment_system,
+        )
+            .chain(),
+    );
+    schedule.add_systems((update_event_buffer::<
+        crate::layer2::solar_catapult::KineticBombardmentEvent,
+    >,));
     // Spec 414 The Black Box: upload accrues -> collapse detection
     // fires Game Over -> the box is sealed -> inherited ruins spawn ->
     // decrypt restores. Chained so a collapse and its save land in the
@@ -870,6 +884,10 @@ fn init_simulation_resources(world: &mut World) {
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
     world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();
     world.init_resource::<Events<crate::layer2::atmospheric_tethers::KineticDamageEvent>>();
+    // Spec 440 Solar Sail Catapults: ledger + solar weather + bombardment bus.
+    world.init_resource::<crate::layer2::solar_catapult::CatapultState>();
+    world.init_resource::<crate::layer2::solar_catapult::SolarWeather>();
+    world.init_resource::<Events<crate::layer2::solar_catapult::KineticBombardmentEvent>>();
     // Spec 408 Galactic Tourism: ledger/policy + arrival event bus
     // (first-tick pattern).
     world.init_resource::<crate::layer1::tourism::TourismState>();

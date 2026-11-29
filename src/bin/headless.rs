@@ -703,6 +703,9 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "blockade" => handle_blockade_command(world, &parts),
         "plague" => handle_plague_command(world, &parts),
         "atmtether" => handle_atmtether_command(world, &parts),
+        "sailcatcher" => handle_sailcatcher_command(world, &parts),
+        "sailcatchers" => print_sailcatchers(world),
+        "sailpod" => handle_sailpod_command(world, &parts),
         "atmtethers" => print_atmtethers(world),
         "plagues" => print_plagues(world),
         "mirrors" => print_mirrors(world),
@@ -3513,6 +3516,9 @@ fn print_stats(world: &mut World) {
     // Spec 438: atmospheric tether census for STATS (panel: `atmtethers`).
     let (atmtethers_val, atmgas_val, atmsnaps_val, atmcollisions_val) =
         scale::layer2::atmospheric_tethers::tether_stats(world);
+    // Spec 440: solar catapult census for STATS (panel: `sailcatchers`).
+    let (sails_val, sailgot_val, _sailcargo_val, sailmiss_val, sailbomb_val, solarwx_val) =
+        scale::layer2::solar_catapult::catapult_stats(world);
         // Spec 429: whispering-gallery census for STATS (panel: `gallery`).
     let (gallery_broadcasts, domes) = {
         use scale::layer1::social::whispering_gallery::{
@@ -3801,7 +3807,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0}",
         tick,
         scenario,
         pops,
@@ -4044,6 +4050,11 @@ fn print_stats(world: &mut World) {
         atmgas_val,
         atmsnaps_val,
         atmcollisions_val,
+        sails_val,
+        sailgot_val,
+        sailmiss_val,
+        sailbomb_val,
+        solarwx_val,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -13239,6 +13250,69 @@ fn print_atmtethers(world: &mut World) {
     println!(
         "ATMTETHER standing={} rare_gases={:.1} total_harvested={:.1} snaps={} collisions={} arrivals={}",
         standing, gas, s.total_gas_harvested, snaps, collisions, s.arrivals_seen
+    );
+}
+
+/// Spec 440: Solar Sail Catapult controls (headless
+/// `sailcatcher` / `sailcatchers` / `sailpod`).
+fn handle_sailcatcher_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::map::GridPosition;
+    use scale::layer2::solar_catapult::{
+        set_catchers_active, CatapultState, SolarCatapultCatcher, SolarWeather,
+    };
+    world.init_resource::<CatapultState>();
+    world.init_resource::<SolarWeather>();
+    match parts.get(1).copied() {
+        None => print_sailcatchers(world),
+        Some("spawn") => {
+            let x: i32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(40);
+            let y: i32 = parts.get(3).and_then(|s| s.parse().ok()).unwrap_or(25);
+            let entity = world
+                .spawn((SolarCatapultCatcher::default(), GridPosition { x, y }))
+                .id();
+            println!(
+                "SAILCATCHER spawned catcher (entity {:?}) at ({x},{y}) active=true — incoming pods are caught free; a flare spike (solarwx>50) throws them onto the colony.",
+                entity
+            );
+        }
+        Some("on") => {
+            let n = set_catchers_active(world, true);
+            println!("SAILCATCHER {n} catcher(s) set to Catapult Launch (free but flare-risky).");
+        }
+        Some("off") => {
+            let n = set_catchers_active(world, false);
+            println!("SAILCATCHER {n} catcher(s) set to Standard Launch (safe; catapult ignores arrivals).");
+        }
+        Some(_) => {
+            println!("SAILCATCHER usage: sailcatcher | sailcatcher spawn [x y] | sailcatcher on | sailcatcher off")
+        }
+    }
+}
+
+fn print_sailcatchers(world: &mut World) {
+    use scale::layer2::solar_catapult::{catapult_stats, CatapultState};
+    world.init_resource::<CatapultState>();
+    let (standing, received, cargo, missed, bombed, wx) = catapult_stats(world);
+    println!(
+        "SAILCATCHER standing={} received={} cargo_received={:.1} missed={} bombardments={} solar_weather={:.0}",
+        standing, received, cargo, missed, bombed, wx
+    );
+}
+
+/// Debug: send a cargo pod at the catapult (Spec 440).
+/// `sailpod [value]` — fires the real TradeShipArrivalEvent.
+fn handle_sailpod_command(world: &mut World, parts: &[&str]) {
+    use scale::layer2::trade::blockade::TradeShipArrivalEvent;
+    let value: f32 = parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(5000.0);
+    world.init_resource::<bevy_ecs::event::Events<TradeShipArrivalEvent>>();
+    world
+        .resource_mut::<bevy_ecs::event::Events<TradeShipArrivalEvent>>()
+        .send(TradeShipArrivalEvent {
+            cargo_value: value,
+            faction: "Solar Sail Catapult".to_string(),
+        });
+    println!(
+        "SAILPOD pod inbound value={value:.1} — run `tick 1`: caught free if solar weather is calm, a bombardment if a flare is spiking."
     );
 }
 
