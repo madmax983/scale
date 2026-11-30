@@ -129,6 +129,7 @@ pub mod pathfinding;
 pub mod quarantine;
 /// Memory plague (Spec 437).
 pub mod memory_plague;
+pub mod mimetic_plague;
 /// Subterranean sea (Spec 439).
 pub mod subterranean_sea;
 /// Galactic tourism (Spec 408).

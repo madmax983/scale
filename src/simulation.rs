@@ -782,6 +782,16 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 442 The Mimetic Plague: conversations feed the registered
+    // transmission system; quarantine cures; outbreak watch chronicles.
+    schedule.add_systems(
+        (
+            crate::layer1::mimetic_plague::mimetic_conversation_system,
+            crate::layer1::mimetic_plague::mimetic_quarantine_cure_system,
+            crate::layer1::mimetic_plague::mimetic_outbreak_watch_system,
+        )
+            .chain(),
+    );
     // Spec 439 The Subterranean Sea: discovery -> flooding -> seep ->
     // pump sync/harvest -> predator emergence.
     schedule.add_systems(
@@ -893,6 +903,7 @@ fn init_simulation_resources(world: &mut World) {
     // (first-tick pattern — the designation system reads it tick one).
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
+    world.init_resource::<crate::layer1::mimetic_plague::MimeticPlagueState>();
     world.init_resource::<crate::layer1::subterranean_sea::SubterraneanSeaState>();
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
     world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();

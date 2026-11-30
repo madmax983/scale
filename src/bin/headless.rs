@@ -703,6 +703,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "mirror" => handle_mirror_command(world, &parts),
         "blockade" => handle_blockade_command(world, &parts),
         "plague" => handle_plague_command(world, &parts),
+        "mimetic" => handle_mimetic_command(world, &parts),
         "atmtether" => handle_atmtether_command(world, &parts),
         "sailcatcher" => handle_sailcatcher_command(world, &parts),
         "sailcatchers" => print_sailcatchers(world),
@@ -3512,6 +3513,8 @@ fn print_stats(world: &mut World) {
 
     // Spec 437: memory plague census for STATS (panel: `plagues`).
     let plague_val = scale::layer1::memory_plague::plague_census(world);
+    // Spec 442: mimetic plague census for STATS.
+    let mimetic_val = scale::layer1::mimetic_plague::mimetic_census(world);
     // Spec 439: subterranean sea census for STATS (sea/flooded/predators).
     let (subsea_val, subflood_val, subpred_val) = scale::layer1::subterranean_sea::subsea_census(world);
     // Spec 438: atmospheric tether census for STATS (panel: `atmtethers`).
@@ -3808,7 +3811,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={}",
         tick,
         scenario,
         pops,
@@ -4044,6 +4047,7 @@ fn print_stats(world: &mut World) {
         seized_val,
         turned_val,
         plague_val,
+        mimetic_val,
         subsea_val,
         subflood_val,
         subpred_val,
@@ -13349,6 +13353,62 @@ fn print_plagues(world: &mut World) {
     let infected = plague_census(world);
     let s = world.resource::<MemoryPlagueState>();
     println!("PLAGUE infected={} total_infections={} cured={} xp_erased={:.1}", infected, s.total_infections, s.total_cured, s.xp_erased);
+}
+
+
+/// Spec 442: Mimetic Plague controls (headless `mimetic` / `mimetic infect`).
+fn handle_mimetic_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::memetics::parasitic_broadcast::{MemeticInfection, ObsessionType};
+    use scale::layer1::mimetic_plague::{MimeticPlagueState, MIMETIC_SEED_INTENSITY};
+    use scale::layer1::pop::Pop;
+    world.init_resource::<MimeticPlagueState>();
+    match parts.get(1).copied() {
+        None => print_mimetic(world),
+        Some("tavern") => {
+            use scale::layer1::architecture::building::{Building, BuildingType};
+            use scale::layer1::map::GridPosition;
+            use scale::layer1::social::Tavern;
+            let parse = |i: usize| parts.get(i).and_then(|s| s.parse::<i32>().ok());
+            if let (Some(x), Some(y)) = (parse(2), parse(3)) {
+                world.spawn((
+                    Building { building_type: BuildingType::Tavern },
+                    Tavern::default(),
+                    GridPosition { x, y },
+                ));
+                println!("MIMETIC tavern placed at ({x}, {y}). Pops socialize there; conversations spread the obsession.");
+            } else {
+                println!("MIMETIC usage: mimetic tavern <x> <y>");
+            }
+        }
+        Some("infect") => {
+            let mut q = world.query_filtered::<bevy_ecs::entity::Entity, bevy_ecs::prelude::With<Pop>>();
+            let pops: Vec<_> = q.iter(world).collect();
+            let mut seeded = 0usize;
+            for e in pops {
+                if world.get::<MemeticInfection>(e).is_none() {
+                    world.entity_mut(e).insert(MemeticInfection {
+                        obsession_type: ObsessionType::DigHoles,
+                        intensity: MIMETIC_SEED_INTENSITY,
+                    });
+                    seeded += 1;
+                    break;
+                }
+            }
+            println!("MIMETIC seeded obsession on {seeded} pop(s). Socializing pops spread it by conversation; quarantine zones cure.");
+        }
+        Some(_) => println!("MIMETIC usage: mimetic | mimetic infect | mimetic tavern <x> <y>"),
+    }
+}
+
+fn print_mimetic(world: &mut World) {
+    use scale::layer1::mimetic_plague::{mimetic_census, MimeticPlagueState};
+    world.init_resource::<MimeticPlagueState>();
+    let infected = mimetic_census(world);
+    let s = world.resource::<MimeticPlagueState>();
+    println!(
+        "MIMETIC infected={} conversations={} cured={}",
+        infected, s.total_conversations, s.total_cured
+    );
 }
 
 /// Spec 436: Collection Sphere blockade controls (headless `blockade`).
