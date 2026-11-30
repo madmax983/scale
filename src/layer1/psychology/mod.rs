@@ -27,6 +27,7 @@ pub mod simulacrum;
 #[cfg(feature = "nova")]
 pub mod sleep_deprived_savant;
 pub mod sleepwalking;
+pub mod sleepwalkers_guild;
 #[cfg(test)]
 mod sleepwalking_tests;
 pub mod somnambulism;
@@ -57,6 +58,7 @@ pub use simulacrum::*;
 #[cfg(feature = "nova")]
 pub use sleep_deprived_savant::*;
 pub use sleepwalking::*;
+pub use sleepwalkers_guild::*;
 pub use somnambulism::*;
 pub use spiteful_will::*;
 pub use stress::*;

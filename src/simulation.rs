@@ -369,6 +369,17 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 441 The Sleepwalkers Guild: productive somnambulism —
+    // trigger, rest regen while working, wake-up, random item drops.
+    schedule.add_systems(
+        (
+            crate::layer1::psychology::sleepwalkers_guild::check_sleepwalking_trigger,
+            crate::layer1::psychology::sleepwalkers_guild::regenerate_rest_for_sleepwalkers,
+            crate::layer1::psychology::sleepwalkers_guild::sleepwalking_wake_system,
+            crate::layer1::psychology::sleepwalkers_guild::sleepwalker_drop_items,
+        )
+            .chain(),
+    );
     // Spec 337 Symbiotic Pests: vermin spawn at unprotected food stockpiles,
     // drain food, spread fever, beetles hunt rats, spiders weave silk.
     // Chained for deterministic within-tick order (spawn -> drain -> hunt).
@@ -870,6 +881,8 @@ fn init_simulation_resources(world: &mut World) {
     // Item 133: majority-panic episode tracker (first-tick pattern —
     // the panic chain's summary system reads/writes it from tick one).
     world.init_resource::<crate::layer1::psychology::panic_spirals::MajorityPanicTracker>();
+    world.init_resource::<Events<crate::layer1::psychology::sleepwalkers_guild::SleepwalkingStarted>>();
+    world.insert_resource(crate::layer1::psychology::sleepwalkers_guild::SleepwalkerDropChance::default());
     // Spec 1384 EVA suits: status snapshot + scenario issue floor
     // (init only — never clobber a scenario-granted value).
     world.init_resource::<crate::layer1::eva_suit::ColonySuitStatus>();

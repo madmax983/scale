@@ -345,11 +345,27 @@ fn find_path_internal(
                 (c.get(next.0 as usize, next.1 as usize) / 20.0) as i32
             });
 
-            // Stain penalty: each 10 trauma adds 1 cost
+            // Stain penalty: each 10 trauma adds 1 cost.
+            // Spec 441: sleepwalkers ignore hazards — their extra cost
+            // for a hazard tile is 0 (see sleepwalkers_guild).
             #[allow(clippy::cast_possible_truncation)]
-            let stain_cost = stains_map
-                .get(&(next.0, next.1))
-                .map_or(0, |trauma| (*trauma / 10.0) as i32);
+            let stain_cost = {
+                let raw = stains_map
+                    .get(&(next.0, next.1))
+                    .map_or(0, |trauma| (*trauma / 10.0) as i32);
+                let is_sleepwalking = credentials.is_some_and(|c| {
+                    world
+                        .get::<crate::layer1::psychology::sleepwalkers_guild::Sleepwalking>(
+                            c.entity,
+                        )
+                        .is_some()
+                });
+                if is_sleepwalking && raw > 0 {
+                    crate::layer1::psychology::sleepwalkers_guild::hazard_extra_cost_for(true, true)
+                } else {
+                    raw
+                }
+            };
             #[cfg(feature = "nova")]
             let ghost_cost = ghost_grid.map_or(0, |gg| gg.get_penalty(next.0, next.1));
             #[cfg(not(feature = "nova"))]
