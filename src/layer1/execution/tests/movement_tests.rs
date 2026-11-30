@@ -1,7 +1,8 @@
 use super::setup_world;
 use crate::layer1::actions::{AssignedTo, AssignmentType};
 use crate::layer1::building::{Building, BuildingType, OccupiedTiles};
-use crate::layer1::execution::components::{AtTarget, MovementTarget};
+use crate::layer1::chronicle::Chronicle;
+use crate::layer1::execution::components::{AtTarget, MovementStall, MovementTarget};
 use crate::layer1::execution::movement::{
     cleanup_previous_assignment_system, movement_system, process_start_plan_system,
 };
@@ -824,6 +825,160 @@ fn test_movement_already_adjacent_to_unwalkable_target_arrives_next_tick() {
             "{action:?}: pop already adjacent to unwalkable target must arrive next tick"
         );
     }
+}
+
+// --- Dist-2 building-band stall (balance-report 2026-11-30) ---
+// The starter habitat's middle row — LifeSupport (obstacle),
+// PowerPole, Lander (obstacle) — formed a contiguous unwalkable
+// band across the 3-wide interior, and the wall ring sealed the
+// sides: the north row (a starter Farm + two pop spawn tiles) was
+// a disconnected walkability component. Pops at distance exactly
+// 2 from a Farm/Stockpile target across the band got None from
+// the detour BFS every tick, never stepped, never chronicled, and
+// their speed accumulator grew unboundedly (sampled to 317).
+// Two-part fix: the PowerPole is a walkable small structure (as
+// setup.rs always described it), which opens the band at the
+// centre tile; and a pop whose distance to its target does not
+// improve for STALL_TIMEOUT_TICKS fails its plan visibly
+// (target dropped for re-plan, action reset to Idle, accumulator
+// drained, Chronicle line once per target).
+
+fn building_band_world() -> (World, Entity) {
+    let mut world = setup_world();
+    let mut occupied = world.resource_mut::<OccupiedTiles>();
+    for pos in [(4, 4), (4, 5), (5, 5), (6, 5), (4, 6)] {
+        occupied.0.insert(pos);
+    }
+    drop(occupied);
+    let spawn = |world: &mut World, building_type: BuildingType, x: i32, y: i32| {
+        world
+            .spawn((Building { building_type }, GridPosition { x, y }))
+            .id()
+    };
+    spawn(&mut world, BuildingType::Farm, 4, 4);
+    spawn(&mut world, BuildingType::LifeSupport, 4, 5);
+    spawn(&mut world, BuildingType::PowerPole, 5, 5);
+    spawn(&mut world, BuildingType::Lander, 6, 5);
+    let stockpile = spawn(&mut world, BuildingType::Stockpile, 4, 6);
+    (world, stockpile)
+}
+
+#[test]
+fn test_power_pole_is_not_an_obstacle() {
+    assert!(
+        !BuildingType::PowerPole.is_obstacle(),
+        "the starter power pole must be walkable or the habitat band seals"
+    );
+}
+
+#[test]
+fn test_movement_crosses_building_band_via_power_pole() {
+    // Pop on the north-row Farm (4,4), target the Stockpile (4,6)
+    // at distance exactly 2, with LifeSupport on the only greedy
+    // step tile — the modal geometry from the balance report.
+    let (mut world, stockpile) = building_band_world();
+    let pop = world
+        .spawn((
+            Pop,
+            GridPosition { x: 4, y: 4 },
+            Speed {
+                base: 1.0,
+                current: 1.0,
+                accumulator: 0.0,
+            },
+            MovementTarget {
+                target_entity: stockpile,
+                target_position: GridPosition { x: 4, y: 6 },
+                for_action: ActionType::Farm,
+            },
+        ))
+        .id();
+    let path = run_movement_collecting_path(&mut world, pop, 20);
+    assert!(
+        !path.contains(&(4, 5)),
+        "pop must never enter the LifeSupport tile, path={path:?}"
+    );
+    assert!(
+        path.contains(&(5, 5)),
+        "pop must cross the band over the walkable power-pole tile, path={path:?}"
+    );
+    let pos = world.get::<GridPosition>(pop).unwrap();
+    assert_eq!(
+        (pos.x, pos.y),
+        (4, 6),
+        "pop must reach the stockpile across the band, path={path:?}"
+    );
+    assert!(world.get::<AtTarget>(pop).is_some());
+}
+
+#[test]
+fn test_movement_enclosed_target_fails_visibly_and_replans() {
+    // A genuinely enclosed target (rock ring, no opening anywhere)
+    // can never be reached: the pop must fail visibly instead of
+    // spinning silently — plan dropped, action reset for the
+    // decider, accumulator drained, exactly one Chronicle line.
+    let mut world = setup_world();
+    world.insert_resource(Chronicle::default());
+    {
+        let mut terrain = world.resource_mut::<TerrainGrid>();
+        for (x, y) in [(7, 8), (9, 8), (8, 7), (8, 9)] {
+            terrain.tiles[(y * 10 + x) as usize] = TerrainType::Rock;
+        }
+    }
+    let pop = world
+        .spawn((
+            Pop,
+            GridPosition { x: 5, y: 8 },
+            Speed {
+                base: 1.0,
+                current: 1.0,
+                accumulator: 0.0,
+            },
+            PopAction {
+                current: ActionType::FetchTool,
+                current_utility: 0.95,
+                ticks_committed: 7,
+            },
+            MovementStall::default(),
+            MovementTarget {
+                target_entity: Entity::from_raw(1),
+                target_position: GridPosition { x: 8, y: 8 },
+                for_action: ActionType::FetchTool,
+            },
+        ))
+        .id();
+    for _ in 0..40 {
+        world.run_system_once(movement_system).unwrap();
+    }
+    assert!(
+        world.get::<MovementTarget>(pop).is_none(),
+        "stalled plan must be dropped so the decider can re-plan"
+    );
+    assert!(world.get::<AtTarget>(pop).is_none());
+    let action = world.get::<PopAction>(pop).unwrap();
+    assert_eq!(
+        action.current,
+        ActionType::Idle,
+        "stalled pop must reset to Idle for re-planning"
+    );
+    let speed = world.get::<Speed>(pop).unwrap();
+    assert!(
+        speed.accumulator <= 4.0,
+        "accumulator must stay bounded, got {}",
+        speed.accumulator
+    );
+    let chronicle = world.resource::<Chronicle>();
+    let blocked: Vec<_> = chronicle
+        .events
+        .iter()
+        .filter(|e| e.text.contains("could not reach"))
+        .collect();
+    assert_eq!(
+        blocked.len(),
+        1,
+        "exactly one Chronicle line for the blocked target, events={:?}",
+        chronicle.events.iter().map(|e| &e.text).collect::<Vec<_>>()
+    );
 }
 
 #[test]

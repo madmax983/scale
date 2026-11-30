@@ -499,6 +499,13 @@ impl BuildingType {
                 | Self::QuantumPad
                 | Self::Landfill
                 | Self::PersonalGarden
+                | Self::PowerPole // Small open structure: pops walk the tile
+                                  // (setup.rs has always described the starter
+                                  // pole as "a walkable small structure" — as
+                                  // an obstacle it sealed the starter habitat's
+                                  // middle row into an unwalkable band between
+                                  // LifeSupport and the Lander, disconnecting
+                                  // the north row; balance-report 2026-11-30).
                 | Self::Airlock // Vent is explicitly an obstacle for standard movement (blocks Pops),
                                 // but Vermin can pass through it (handled in pathfinding).
                                 // So here it returns true (is obstacle).

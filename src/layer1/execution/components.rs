@@ -18,6 +18,35 @@ pub struct MovementTarget {
 #[derive(Component, Debug)]
 pub struct AtTarget;
 
+/// Stall bookkeeping for a pop holding a [`MovementTarget`]
+/// (balance-report 2026-11-30, dist-2 building-band stall).
+///
+/// `movement_system` counts consecutive ticks in which the pop's
+/// Manhattan distance to its target did not improve while it held
+/// a live target (position-change alone is not progress: a pop can
+/// oscillate between two tiles forever). At
+/// `STALL_TIMEOUT_TICKS` the plan is failed visibly instead of
+/// silently spinning forever: the target is dropped (the utility
+/// decider re-plans from Idle), the speed accumulator is reset,
+/// and a Chronicle line is written — once per target position,
+/// remembered in `chronicled_target` across re-plans so a truly
+/// trapped pop cannot spam the Chronicle every timeout cycle.
+#[derive(Component, Debug, Default)]
+pub struct MovementStall {
+    /// Consecutive ticks with a live target and no distance improvement.
+    pub ticks_without_progress: u32,
+    /// Best (smallest) Manhattan distance to the target seen so far.
+    pub best_distance: Option<u64>,
+    /// Target position a stall has already been chronicled for.
+    pub chronicled_target: Option<GridPosition>,
+}
+
+/// Ticks without progress before a movement plan is failed and
+/// re-planned. Matches the balance loop's stall-episode floor
+/// (episodes are counted from 20 ticks), and is far above the
+/// longest legitimate speed-accumulation wait (~3 ticks).
+pub const STALL_TIMEOUT_TICKS: u32 = 20;
+
 /// Item 94: a committed detour around an obstacle that greedy
 /// movement cannot pass.
 ///

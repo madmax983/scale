@@ -4,18 +4,20 @@ use crate::layer1::admin::{AdminProvider, Office};
 use crate::layer1::building::{Building, BuildingType, OccupiedTiles};
 use crate::layer1::defense::Gate;
 use crate::layer1::erosion::{ErosionGrid, MOVEMENT_EROSION_AMOUNT};
-use crate::layer1::execution::components::{AtTarget, DetourPath, MovementTarget};
+use crate::layer1::execution::components::{
+    AtTarget, DetourPath, MovementStall, MovementTarget, STALL_TIMEOUT_TICKS,
+};
 use crate::layer1::farm::Farm;
 use crate::layer1::housing::Housing;
 use crate::layer1::map::GridPosition;
 use crate::layer1::particles::Particle;
 use crate::layer1::physics::hit_stop::HitStop;
-use crate::layer1::pop::{Role, Speed};
+use crate::layer1::pop::{PopName, Role, Speed};
 use crate::layer1::social::Tavern;
 use crate::layer1::tech::hypno_learning::MentalFog;
 use crate::layer1::terrain::{TerrainGrid, TerrainType};
 use crate::layer1::traits::{get_trait_move_speed_modifier, Traits};
-use crate::layer1::utility_types::{ActionType, StartPlan};
+use crate::layer1::utility_types::{ActionType, PopAction, StartPlan};
 use bevy_ecs::prelude::*;
 use ratatui::style::Color;
 use std::collections::{HashSet, VecDeque};
@@ -77,13 +79,17 @@ pub fn cleanup_previous_assignment_system(
 /// This system bridges the utility AI's decision (`StartPlan`) with the
 /// movement system by creating `MovementTarget` for each pop.
 pub fn process_start_plan_system(
-    plans: Query<(Entity, &StartPlan)>,
+    plans: Query<(Entity, &StartPlan, Option<&MovementStall>)>,
     positions: Query<&GridPosition>,
     mut commands: Commands,
 ) {
-    for (pop_entity, start_plan) in &plans {
+    for (pop_entity, start_plan, stall) in &plans {
         let action = start_plan.action;
         let target = start_plan.target;
+        // A fresh plan restarts the stall clock, but the Chronicle
+        // memory survives: a pop re-planned onto the same unreachable
+        // target must not write the same blocked line every cycle.
+        let chronicled_target = stall.and_then(|s| s.chronicled_target);
 
         // Remove the StartPlan marker and any existing movement components
         commands
@@ -108,6 +114,11 @@ pub fn process_start_plan_system(
             target_entity,
             target_position,
             for_action: action,
+        });
+        commands.entity(pop_entity).insert(MovementStall {
+            ticks_without_progress: 0,
+            best_distance: None,
+            chronicled_target,
         });
     }
 }
@@ -135,6 +146,10 @@ pub struct MovementContext<'w, 's> {
             Option<&'static AccessControl>,
         ),
     >,
+    /// Stall telegraphing (balance-report 2026-11-30): optional so
+    /// minimal test worlds without a Chronicle still move pops.
+    chronicle: Option<ResMut<'w, crate::layer1::chronicle::Chronicle>>,
+    time: Option<Res<'w, crate::shared::time::SimulationTime>>,
     /// Item 205: standing shipbreaking hull tiles (impassable).
     /// Snapshotted once per tick in `movement_system` (the same
     /// pre-extraction pattern as building collision data) so the
@@ -160,6 +175,9 @@ pub fn movement_system(
             Option<&MentalFog>,
             Option<&crate::layer1::biology::health::Health>,
             Option<&mut DetourPath>,
+            Option<&mut MovementStall>,
+            Option<&mut PopAction>,
+            Option<&PopName>,
         ),
         (
             Without<AtTarget>,
@@ -186,8 +204,13 @@ pub fn movement_system(
         fog,
         health,
         detour,
+        stall,
+        mut pop_action,
+        pop_name,
     ) in &mut pops
     {
+        let target_position = mt.target_position;
+        let for_action = mt.for_action;
         process_single_movement(
             pop_entity,
             &mut current_pos,
@@ -205,8 +228,66 @@ pub fn movement_system(
             &hull_set,
             &mut commands,
         );
+
+        // Stall bookkeeping (balance-report 2026-11-30): progress
+        // is a new best Manhattan distance to the target — a pop
+        // oscillating between two tiles changes position every
+        // tick but never progresses, and the wedged pops in the
+        // report never changed position at all. Pops without a
+        // MovementStall (spawned directly with a MovementTarget in
+        // tests/tools) are left exactly as before.
+        let Some(mut stall) = stall else { continue };
+        let distance = current_pos.distance_manhattan(target_position);
+        if stall.best_distance.is_none_or(|best| distance < best) {
+            stall.best_distance = Some(distance);
+            stall.ticks_without_progress = 0;
+            continue;
+        }
+        stall.ticks_without_progress += 1;
+        if stall.ticks_without_progress < STALL_TIMEOUT_TICKS {
+            continue;
+        }
+
+        // Timeout: fail the plan visibly instead of spinning
+        // silently until an unrelated retarget happens to free the
+        // pop. Drop the target, reset the pop to Idle so the
+        // utility decider re-plans, drain the unbounded speed
+        // accumulator, and Chronicle the blockage — once per
+        // target position (see MovementStall::chronicled_target).
+        stall.ticks_without_progress = 0;
+        if stall.chronicled_target != Some(target_position) {
+            stall.chronicled_target = Some(target_position);
+            if let Some(chronicle) = ctx.chronicle.as_deref_mut() {
+                let tick = ctx.time.as_deref().map_or(0, |t| t.tick);
+                let who = pop_name.map_or("A colonist", |n| n.0.as_str());
+                chronicle.add_event(
+                    tick,
+                    format!(
+                        "{who} could not reach the {for_action:?} target at ({}, {}) — the way is blocked; the plan was abandoned.",
+                        target_position.x, target_position.y
+                    ),
+                    crate::layer1::chronicle::EventImportance::Minor,
+                );
+            }
+        }
+        if let Some(action) = pop_action.as_deref_mut() {
+            action.current = ActionType::Idle;
+            action.current_utility = 0.0;
+            action.ticks_committed = 0;
+        }
+        if let Some(speed) = speed_opt.as_deref_mut() {
+            speed.accumulator = 0.0;
+        }
+        commands
+            .entity(pop_entity)
+            .remove::<MovementTarget>()
+            .remove::<DetourPath>();
     }
 }
+
+/// Upper bound on a pop's banked movement speed (see the cap in
+/// `process_single_movement`).
+const MAX_SPEED_ACCUMULATOR: f32 = 4.0;
 
 struct MovementComponents<'a> {
     traits: Option<&'a Traits>,
@@ -254,9 +335,14 @@ fn process_single_movement(
         .as_deref()
         .map_or(1.0, |s| s.current_season.movement_modifier());
 
-    // Accumulate speed
+    // Accumulate speed. The cap matters (balance-report
+    // 2026-11-30): a wedged pop's accumulator grew unboundedly
+    // (sampled to 317) because movement ran and incremented every
+    // tick but never spent. No legitimate step costs more than a
+    // few points, so banking beyond this is always a stall symptom.
     if let Some(ref mut speed) = speed_opt {
         speed.accumulator += speed.current * trait_mod * fog_mod * rust_lung_mod * season_mod;
+        speed.accumulator = speed.accumulator.min(MAX_SPEED_ACCUMULATOR);
     }
 
     let target_pos = mt.target_position;
