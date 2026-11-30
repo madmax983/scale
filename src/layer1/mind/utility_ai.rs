@@ -961,6 +961,18 @@ pub(crate) fn evaluate_single_pop(
         return (action, utility, target);
     }
 
+    // 1b-ii. Check for Bureaucratic Paralysis (Spec 443: frozen
+    // between contradictory decrees — overrides work and drafting;
+    // a mental break, checked above, still wins: a broken pop is
+    // beyond paperwork.)
+    if let Some((action, utility, target)) =
+        crate::layer1::administration::bureaucratic_schism::evaluate_bureaucratic_paralysis(
+            data, buffer,
+        )
+    {
+        return (action, utility, target);
+    }
+
     // 1c. Check for Nostalgia Sabotage (Overrides normal behavior)
     if let Some((action, utility, target)) =
         crate::layer1::actions::sabotage::evaluate_sabotage(data, buffer)

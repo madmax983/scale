@@ -160,6 +160,10 @@ pub enum ActionType {
     ScrawlMemeticSigil,
     /// Compulsion to perform a specific useless task due to memetic infection.
     MemeticObsession,
+    /// Frozen between contradictory galactic decrees (Spec 443):
+    /// the pop stands still and panics. Selected only by the
+    /// utility override in `bureaucratic_schism`.
+    BureaucraticParalysis,
     /// Pre-emptive arrest of high-risk Suspects.
     ///
     /// See [`crate::layer1::law::predictive_policing::evaluate_pre_crime_arrest`].
@@ -221,9 +225,9 @@ pub enum HobbyType {
 
 impl ActionType {
     /// Total number of action types. Used for array sizing.
-    /// 53 since Spec 374 added `TelekineticWork` (52 when Spec 1384
-    /// added `FetchSuit`).
-    pub const COUNT: usize = 53;
+    /// 54 since Spec 443 added `BureaucraticParalysis` (53 since
+    /// Spec 374 added `TelekineticWork`).
+    pub const COUNT: usize = 54;
 
     /// Converts action type to a unique array index (0..COUNT-1).
     #[must_use]
@@ -282,6 +286,7 @@ impl ActionType {
             Self::PhantomWork => 49,
             Self::FetchSuit => 50,
             Self::TelekineticWork => 51,
+            Self::BureaucraticParalysis => 52,
         }
     }
 

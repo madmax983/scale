@@ -165,6 +165,15 @@ pub enum Policy {
     /// an elder-only morale scar for as long as the edict stands. The
     /// famine choice from the spec fantasy, on the real 054 edict lane.
     ElderHalfRations,
+    /// Spec 443: galactic decree — work without ceasing. Issued by
+    /// the central galactic government (see `bureaucratic_schism`),
+    /// tagged `MandatesWork`; against a leisure mandate it freezes
+    /// loyal pops. Carries no direct modifier of its own: its teeth
+    /// are the contradiction.
+    MandatoryWork,
+    /// Spec 443: galactic decree — leisure is mandatory. Tagged
+    /// `MandatesLeisure`; the mirror of `MandatoryWork`.
+    MandatoryLeisure,
 }
 
 #[derive(Event, Debug)]
@@ -335,6 +344,8 @@ pub fn parse_edict(name: &str) -> Option<Policy> {
         "elder_rations" | "elder_half_rations" | "elderrations" => Some(Policy::ElderHalfRations),
         "martial_law" | "martiallaw" | "martial" => Some(Policy::MartialLaw),
         "night_shifts" | "nightshifts" | "night_shift" | "nightshift" => Some(Policy::NightShifts),
+        "mandatory_work" | "mandatorywork" => Some(Policy::MandatoryWork),
+        "mandatory_leisure" | "mandatoryleisure" => Some(Policy::MandatoryLeisure),
         _ => None,
     }
 }
@@ -348,6 +359,8 @@ pub fn edict_short_name(policy: Policy) -> &'static str {
         Policy::DoubleRations => "double_rations",
         Policy::MartialLaw => "martial_law",
         Policy::NightShifts => "night_shifts",
+        Policy::MandatoryWork => "mandatory_work",
+        Policy::MandatoryLeisure => "mandatory_leisure",
         _ => "other",
     }
 }

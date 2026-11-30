@@ -31,6 +31,7 @@ pub mod bureaucratic_redlining;
 pub use bureaucratic_redlining::*;
 pub mod bureaucratic_black_hole;
 pub use bureaucratic_black_hole::*;
+pub mod bureaucratic_schism;
 pub mod feral_administration;
 pub use feral_administration::*;
 pub mod sentient_bureaucracy;

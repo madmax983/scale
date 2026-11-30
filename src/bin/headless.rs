@@ -704,6 +704,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "blockade" => handle_blockade_command(world, &parts),
         "plague" => handle_plague_command(world, &parts),
         "mimetic" => handle_mimetic_command(world, &parts),
+        "bureaucracy" => handle_bureaucracy_command(world, &parts),
         "atmtether" => handle_atmtether_command(world, &parts),
         "sailcatcher" => handle_sailcatcher_command(world, &parts),
         "sailcatchers" => print_sailcatchers(world),
@@ -3811,7 +3812,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={}",
         tick,
         scenario,
         pops,
@@ -4061,6 +4062,7 @@ fn print_stats(world: &mut World) {
         sailbomb_val,
         solarwx_val,
         scale::layer1::psychology::sleepwalkers_guild::sleepwalking_count(world),
+        scale::layer1::administration::bureaucratic_schism::paralyzed_census(world),
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -5527,6 +5529,7 @@ fn format_action_type_headless(action: scale::layer1::ActionType) -> String {
         ActionType::MemeticObsession => "🌀 Memetic Obsession".to_string(),
         ActionType::Pollinate => "🌸 Pollinating".to_string(),
         ActionType::PhantomWork => "🌙 Phantom Shift".to_string(),
+        ActionType::BureaucraticParalysis => "🧊 Bureaucratic Paralysis".to_string(),
     }
 }
 
@@ -13408,6 +13411,91 @@ fn print_mimetic(world: &mut World) {
     println!(
         "MIMETIC infected={} conversations={} cured={}",
         infected, s.total_conversations, s.total_cured
+    );
+}
+
+/// Spec 443: Bureaucratic Schism controls (headless `bureaucracy`).
+fn handle_bureaucracy_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::administration::bureaucratic_schism::{
+        issue_galactic_edict, BureaucraticSchismState,
+    };
+    use scale::layer1::administration::edicts::{ColonyPolicies, Policy};
+    world.init_resource::<ColonyPolicies>();
+    world.init_resource::<BureaucraticSchismState>();
+    let tick = world
+        .get_resource::<scale::shared::time::SimulationTime>()
+        .map_or(0, |t| t.tick);
+    match parts.get(1).copied() {
+        None => print_bureaucracy(world),
+        Some("mandate") => {
+            let policy = match parts.get(2).copied() {
+                Some("work") => Some(Policy::MandatoryWork),
+                Some("leisure") => Some(Policy::MandatoryLeisure),
+                _ => None,
+            };
+            if let Some(policy) = policy {
+                world.resource_scope(
+                    |world, mut state: bevy_ecs::world::Mut<BureaucraticSchismState>| {
+                        let mut policies = world.resource_mut::<ColonyPolicies>();
+                        issue_galactic_edict(&mut policies, &mut state, policy, tick);
+                    },
+                );
+                println!(
+                    "BUREAUCRACY decree issued: {policy:?} (lapses on the galactic schedule). Watch for a contradiction."
+                );
+            } else {
+                println!("BUREAUCRACY usage: bureaucracy mandate work|leisure");
+            }
+        }
+        Some("repeal") => {
+            let policy = match parts.get(2).copied() {
+                Some("work") => Some(Policy::MandatoryWork),
+                Some("leisure") => Some(Policy::MandatoryLeisure),
+                _ => None,
+            };
+            if let Some(policy) = policy {
+                world.resource_mut::<ColonyPolicies>().disable(policy);
+                world
+                    .resource_mut::<BureaucraticSchismState>()
+                    .galactic_expiries
+                    .retain(|(p, _)| *p != policy);
+                println!("BUREAUCRACY decree repealed: {policy:?}. The frozen thaw.");
+            } else {
+                println!("BUREAUCRACY usage: bureaucracy repeal work|leisure");
+            }
+        }
+        Some(_) => println!(
+            "BUREAUCRACY usage: bureaucracy | bureaucracy mandate work|leisure | bureaucracy repeal work|leisure"
+        ),
+    }
+}
+
+fn print_bureaucracy(world: &mut World) {
+    use scale::layer1::administration::bureaucratic_schism::{
+        find_contradictions, paralyzed_census, BureaucraticSchismState, Loyalty,
+        LOYALTY_THRESHOLD,
+    };
+    use scale::layer1::administration::edicts::ColonyPolicies;
+    world.init_resource::<ColonyPolicies>();
+    world.init_resource::<BureaucraticSchismState>();
+    let paralyzed = paralyzed_census(world);
+    let mut loyal = 0usize;
+    let mut q = world.query::<&Loyalty>();
+    for l in q.iter(world) {
+        if l.value > LOYALTY_THRESHOLD {
+            loyal += 1;
+        }
+    }
+    let pairs = find_contradictions(world.resource::<ColonyPolicies>());
+    let s = world.resource::<BureaucraticSchismState>();
+    println!(
+        "BUREAUCRACY paralyzed={} loyal={} contradictions={} episodes={} issued={} peak={}",
+        paralyzed,
+        loyal,
+        pairs.len(),
+        s.total_contradiction_episodes,
+        s.total_issued,
+        s.peak_paralyzed
     );
 }
 

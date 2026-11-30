@@ -792,6 +792,19 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 443 The Bureaucratic Schism: loyalty coverage -> galactic
+    // decrees issue/lapse -> loyal pops freeze under a contradiction
+    // -> the freeze accrues stress -> episode watch chronicles.
+    schedule.add_systems(
+        (
+            crate::layer1::administration::bureaucratic_schism::ensure_loyalty_system,
+            crate::layer1::administration::bureaucratic_schism::galactic_edict_issuer_system,
+            crate::layer1::administration::bureaucratic_schism::apply_bureaucratic_paralysis_system,
+            crate::layer1::administration::bureaucratic_schism::bureaucratic_paralysis_stress_system,
+            crate::layer1::administration::bureaucratic_schism::bureaucratic_schism_watch_system,
+        )
+            .chain(),
+    );
     // Spec 439 The Subterranean Sea: discovery -> flooding -> seep ->
     // pump sync/harvest -> predator emergence.
     schedule.add_systems(
@@ -904,6 +917,7 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
     world.init_resource::<crate::layer1::mimetic_plague::MimeticPlagueState>();
+    world.init_resource::<crate::layer1::administration::bureaucratic_schism::BureaucraticSchismState>();
     world.init_resource::<crate::layer1::subterranean_sea::SubterraneanSeaState>();
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
     world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();
