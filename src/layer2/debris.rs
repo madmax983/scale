@@ -56,6 +56,108 @@ pub fn debris_accumulation_system(
     }
 }
 
+// ---- Spec 444: Orbital Kessler Rings -------------------------------------
+//
+// Adaptation notes (spec sketch vs. real codebase):
+// * `OrbitalDebris` already exists here as BOTH a planet component and
+//   the colony resource ledger -- the sketch's duplicate struct is not
+//   re-created. The component stays uncapped on purpose (the Kessler
+//   Gambit and attrition tests drive it far past 1.0); the *ring
+//   density* derived from it for shadowing / launch risk is the value
+//   that caps at 1.0 (see `kessler_effective_density`).
+// * `ShipDestroyedEvent` is the real event in `layer2::events`
+//   (`{ planet, ship_class }`), not the sketch's unit struct in a
+//   `layer2::combat` module. `ship_class` is the `ShipType` debug name
+//   written by fleet combat, so debris scales off the ship's class.
+// * There is no `LaunchLogistics` system and no `SolarIllumination`
+//   resource in the sketch's form: launch risk already lives in
+//   `calculate_launch_risk` below (fed by the effective density), and
+//   `SolarIllumination` was added to `layer1::nature::solar`, where
+//   `update_solar_output_system` consumes it. Crop growth has no light
+//   input in the real code (growth cycles are season-scaled), so the
+//   shadow lands on solar power, the real light consumer; scavenging
+//   already exists via the orbital-junkyard debris-rain bridge, which
+//   reads the same component totals and is left alone.
+
+/// Debris added to the ring when a ship of `ship_class` is destroyed.
+///
+/// Scaled by the class's mass proxy (its construction cost): a hauler
+/// leaves a bigger ring than a scout. Unknown classes (including the
+/// abstract `"Unknown Fleet"` written by debris attrition) fall back
+/// to the legacy flat frigate amount (`0.20`) the pre-444
+/// `debris_accumulation_system` used for every hull.
+#[must_use]
+pub fn debris_for_ship_class(ship_class: &str) -> f32 {
+    match ship_class {
+        "Scout" => 0.05,
+        "Miner" => 0.10,
+        "Frigate" => 0.20,
+        "Transport" => 0.30,
+        _ => 0.20,
+    }
+}
+
+/// The ring density used for shadowing and launch risk, in `0.0..=1.0`.
+///
+/// Takes the worse of the summed per-planet component debris and the
+/// colony ledger value, then caps at `1.0`: raw component debris is
+/// deliberately uncapped (gambits, attrition), but a ring cannot block
+/// more than all of the sky.
+#[must_use]
+pub fn kessler_effective_density(component_total: f32, ledger: f32) -> f32 {
+    component_total.max(ledger).clamp(0.0, 1.0)
+}
+
+/// Sunlight multiplier under a ring of the given effective density:
+/// inverse relationship, max 50% reduction at a saturated ring.
+#[must_use]
+pub fn kessler_shadow_multiplier(effective_density: f32) -> f32 {
+    1.0 - (effective_density.clamp(0.0, 1.0) * 0.5)
+}
+
+/// Spec 444: feed the colony-level [`OrbitalDebris`] resource ledger
+/// from ship destruction, scaled by ship class and capped at `1.0`.
+///
+/// The per-planet component feed stays in
+/// [`debris_accumulation_system`] (legacy flat amounts, uncapped);
+/// this system maintains the ledger the Layer-1 bridges and headless
+/// panels read. No-ops when the ledger resource is absent.
+pub fn accumulate_kessler_debris(
+    mut events: EventReader<ShipDestroyedEvent>,
+    ledger: Option<ResMut<OrbitalDebris>>,
+) {
+    let Some(mut ledger) = ledger else {
+        // Still drain the reader so events do not pile up.
+        for _ in events.read() {}
+        return;
+    };
+    for event in events.read() {
+        ledger.0 = (ledger.0 + debris_for_ship_class(&event.ship_class)).min(1.0);
+    }
+}
+
+/// Spec 444: derive the surface [`SolarIllumination`] from the ring.
+///
+/// Runs before `update_solar_output_system` (and therefore before the
+/// power grid) in the Economy set, so panels produce shadowed output
+/// the same tick the ring thickens. No-ops when either resource is
+/// absent (unit worlds, fresh schedule worlds).
+///
+/// [`SolarIllumination`]: crate::layer1::solar::SolarIllumination
+pub fn apply_kessler_shadow(
+    components: Query<&OrbitalDebris>,
+    ledger: Option<Res<OrbitalDebris>>,
+    illumination: Option<ResMut<crate::layer1::solar::SolarIllumination>>,
+) {
+    let Some(mut illumination) = illumination else {
+        return;
+    };
+    let component_total: f32 = components.iter().map(|d| d.0).sum();
+    let ledger_value = ledger.as_deref().map_or(0.0, |d| d.0);
+    let density = kessler_effective_density(component_total, ledger_value);
+    illumination.multiplier = kessler_shadow_multiplier(density);
+}
+
 /// System that applies damage to fleets in orbit if debris is high.
 pub fn debris_attrition_system(
     mut commands: Commands,

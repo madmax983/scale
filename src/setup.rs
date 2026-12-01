@@ -418,6 +418,9 @@ pub fn setup_world_with_config(#[allow(unused_variables)] config: SetupConfig) -
     world.insert_resource(crate::layer1::weather::WeatherState::default());
     world.insert_resource(crate::layer1::environment::terraforming::PlanetaryAtmosphere::default());
     world.insert_resource(crate::layer1::solar::SolarCycleState::default());
+    // Spec 444: kessler ring ledger + the sunlight it lets through.
+    world.insert_resource(crate::layer2::debris::OrbitalDebris::default());
+    world.insert_resource(crate::layer1::solar::SolarIllumination::default());
     world.insert_resource(crate::layer1::medical::MedicalPolicy::default());
     world.insert_resource(crate::layer1::prototyping::BuildingMastery::default());
     world.insert_resource(crate::layer1::graffiti::GraffitiMap::default());

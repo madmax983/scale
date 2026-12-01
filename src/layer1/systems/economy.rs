@@ -19,6 +19,14 @@ pub fn register(schedule: &mut Schedule) {
         )
             .in_set(Layer1SystemSet::Economy),
     );
+    // Spec 444: the kessler shadow must be written BEFORE solar
+    // output (and the power grid after it) ticks. Separate block:
+    // the Economy tuple above is at the IntoSystemConfigs arity cap.
+    schedule.add_systems(
+        crate::layer2::debris::apply_kessler_shadow
+            .in_set(Layer1SystemSet::Economy)
+            .before(crate::layer1::solar::update_solar_output_system),
+    );
     schedule.add_systems(
         crate::layer1::fauna::modular_fauna::evaluate_modular_fauna_stats_system
             .in_set(Layer1SystemSet::Economy),

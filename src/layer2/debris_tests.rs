@@ -164,4 +164,98 @@ mod tests {
             "Cleanup should reduce debris"
         );
     }
+
+    // ---- Spec 444: Orbital Kessler Rings (adapted to real types) ----
+    // Real types: OrbitalDebris is BOTH a planet component and the
+    // colony resource ledger; ShipDestroyedEvent lives in
+    // layer2::events with { planet, ship_class }; there is no
+    // SolarIllumination in the spec sketch's form -- it is added to
+    // layer1::nature::solar as the bridge resource the shadow system
+    // writes and update_solar_output_system reads.
+
+    #[test]
+    fn test_444_ship_destruction_adds_debris_to_ledger() {
+        use crate::layer2::debris::accumulate_kessler_debris;
+        let mut world = World::new();
+        world.init_resource::<Events<ShipDestroyedEvent>>();
+        world.init_resource::<Events<LaunchEvent>>();
+        world.insert_resource(OrbitalDebris(0.0));
+        let planet = world.spawn((SystemBody, OrbitalDebris(0.0))).id();
+        world.send_event(ShipDestroyedEvent {
+            planet,
+            ship_class: "Frigate".to_string(),
+        });
+        let mut schedule = Schedule::default();
+        schedule.add_systems(accumulate_kessler_debris);
+        schedule.run(&mut world);
+        assert!(
+            world.resource::<OrbitalDebris>().0 > 0.0,
+            "ShipDestroyedEvent should feed the kessler ledger"
+        );
+    }
+
+    #[test]
+    fn test_444_debris_scales_with_ship_class() {
+        use crate::layer2::debris::debris_for_ship_class;
+        assert!(debris_for_ship_class("Transport") > debris_for_ship_class("Frigate"));
+        assert!(debris_for_ship_class("Frigate") > debris_for_ship_class("Scout"));
+        assert!(debris_for_ship_class("Scout") > 0.0);
+        // Unknown classes fall back to the legacy flat frigate amount.
+        assert!((debris_for_ship_class("Unknown Fleet") - debris_for_ship_class("Frigate")).abs() < 1e-6);
+    }
+
+    #[test]
+    fn test_444_ledger_caps_at_one() {
+        use crate::layer2::debris::accumulate_kessler_debris;
+        let mut world = World::new();
+        world.init_resource::<Events<ShipDestroyedEvent>>();
+        world.insert_resource(OrbitalDebris(0.95));
+        let planet = world.spawn((SystemBody, OrbitalDebris(0.0))).id();
+        world.send_event(ShipDestroyedEvent {
+            planet,
+            ship_class: "Transport".to_string(),
+        });
+        let mut schedule = Schedule::default();
+        schedule.add_systems(accumulate_kessler_debris);
+        schedule.run(&mut world);
+        assert!((world.resource::<OrbitalDebris>().0 - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn test_444_high_debris_reduces_solar_efficiency() {
+        use crate::layer1::solar::SolarIllumination;
+        use crate::layer2::debris::apply_kessler_shadow;
+        let mut world = World::new();
+        world.insert_resource(OrbitalDebris(0.8));
+        world.insert_resource(SolarIllumination::default());
+        let mut schedule = Schedule::default();
+        schedule.add_systems(apply_kessler_shadow);
+        schedule.run(&mut world);
+        let solar = world.resource::<SolarIllumination>();
+        assert!(solar.multiplier < 1.0, "80% ring should dim sunlight");
+        assert!((solar.multiplier - 0.6).abs() < 1e-4, "max 50% cut: 1 - 0.8*0.5 = 0.6, got {}", solar.multiplier);
+    }
+
+    #[test]
+    fn test_444_shadow_applies_to_solar_output() {
+        use crate::layer1::energy::PowerSource;
+        use crate::layer1::solar::{update_solar_output_system, SolarCycle, SolarCycleState, SolarIllumination, SolarPower};
+        let mut world = World::new();
+        world.insert_resource(SolarCycleState { current_cycle: SolarCycle::Rising });
+        world.insert_resource(SolarIllumination { multiplier: 0.5 });
+        let panel = world.spawn((PowerSource { output: 0.0, ..Default::default() }, SolarPower { base_output: 10.0 })).id();
+        let mut schedule = Schedule::default();
+        schedule.add_systems(update_solar_output_system);
+        schedule.run(&mut world);
+        let out = world.get::<PowerSource>(panel).unwrap().output;
+        assert!((out - 5.0).abs() < 1e-4, "kessler shadow should halve solar output, got {out}");
+    }
+
+    #[test]
+    fn test_444_launch_risk_rises_with_ring() {
+        use crate::layer2::debris::{calculate_launch_risk, kessler_effective_density};
+        assert_eq!(kessler_effective_density(0.0, 0.0), 0.0);
+        assert!((kessler_effective_density(150.0, 0.0) - 1.0).abs() < 1e-6, "shadow density caps at 1.0");
+        assert!(calculate_launch_risk(kessler_effective_density(0.8, 0.0)) > 0.5);
+    }
 }

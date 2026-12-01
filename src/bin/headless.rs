@@ -488,6 +488,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "help" | "h" | "?" => print_help(),
         "status" | "s" => print_status(world),
         "stats" => print_stats(world),
+        "kessler" => handle_kessler_command(world, &parts),
         "deaths" => print_deaths(world),
         "pops" | "p" => print_pops(world),
         "ghosts" => print_ghost_audit(world),
@@ -3085,6 +3086,69 @@ fn handle_import_command(_world: &mut World, parts: &[&str]) {
 /// Prints one compact, machine-parseable stats line for playtest snapshots.
 ///
 /// Format:
+/// Spec 444: effective kessler ring density (0.0..=1.0) for STATS —
+/// the worse of the summed planet-component debris and the ledger.
+fn kessler_density(world: &mut World) -> f32 {
+    let component_total: f32 = world
+        .query::<&scale::layer2::debris::OrbitalDebris>()
+        .iter(world)
+        .map(|d| d.0)
+        .sum();
+    let ledger = world
+        .get_resource::<scale::layer2::debris::OrbitalDebris>()
+        .map_or(0.0, |d| d.0);
+    scale::layer2::debris::kessler_effective_density(component_total, ledger)
+}
+
+/// Spec 444: sunlight multiplier currently reaching the surface.
+fn kessler_sunlight(world: &mut World) -> f32 {
+    world
+        .get_resource::<scale::layer1::solar::SolarIllumination>()
+        .map_or(1.0, |i| i.multiplier)
+}
+
+/// Spec 444 headless seam: `kessler` prints the ring panel;
+/// `kessler add <amount>` thickens the ledger (debug), `kessler ship
+/// <class>` records a destruction through the real event pipeline
+/// (run `tick` to apply it).
+fn handle_kessler_command(world: &mut World, parts: &[&str]) {
+    use scale::layer2::debris::calculate_launch_risk;
+    match parts.get(1).copied() {
+        Some("add") => {
+            let amount: f32 = parts.get(2).and_then(|v| v.parse().ok()).unwrap_or(0.1);
+            if let Some(mut ledger) = world.get_resource_mut::<scale::layer2::debris::OrbitalDebris>() {
+                ledger.0 = (ledger.0 + amount).min(1.0);
+            } else {
+                world.insert_resource(scale::layer2::debris::OrbitalDebris(amount.min(1.0)));
+            }
+            println!("Kessler ledger thickened by {amount:.2}. Run `tick` for the shadow to bite.");
+        }
+        Some("ship") => {
+            let class = parts.get(2).copied().unwrap_or("Frigate");
+            let planet = colony_planet_entity(world);
+            world.send_event(scale::layer2::events::ShipDestroyedEvent {
+                planet,
+                ship_class: class.to_string(),
+            });
+            println!("A {class} was destroyed in orbit. Run `tick` to feed the ring.");
+        }
+        _ => {
+            let density = kessler_density(world);
+            let sunlight = kessler_sunlight(world);
+            let risk = calculate_launch_risk(density);
+            let lines = format!(
+                "Ring density: {density:.2} (capped at 1.00)\nSunlight reaching surface: {sunlight:.2}\nLaunch failure risk: {risk:.2}\n\nEvery destroyed ship thickens the ring (haulers worst, scouts least). The ring dims solar power by up to half and makes launches dangerous; debris rain already scavenges some of it back as scrap. Debug: `kessler add <amount>`, `kessler ship <Scout|Miner|Frigate|Transport>`."
+            );
+            print_dashboard_panel(
+                "ORBITAL KESSLER RING",
+                &lines,
+                Some(comfy_table::Color::Magenta),
+                Some(comfy_table::Attribute::Bold),
+            );
+        }
+    }
+}
+
 /// `STATS tick=1000 scenario=classic pops=5 avg_health=98.2 avg_morale=0.85 min_pressure=1.00 food=12.0 wood=8.0 stone=2.0 tools=1.0 buildings=17 lifesupport=1 possessed=none sovereign=none legitimacy=0.00 melancholy=0.00 heat=0.0 hull=100 crew=3 loyalty=0.60`
 fn print_stats(world: &mut World) {
     let tick = world.resource::<SimulationTime>().tick;
@@ -3812,7 +3876,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2}",
         tick,
         scenario,
         pops,
@@ -4063,6 +4127,8 @@ fn print_stats(world: &mut World) {
         solarwx_val,
         scale::layer1::psychology::sleepwalkers_guild::sleepwalking_count(world),
         scale::layer1::administration::bureaucratic_schism::paralyzed_census(world),
+        kessler_density(world),
+        kessler_sunlight(world),
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }

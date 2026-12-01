@@ -68,6 +68,28 @@ pub struct SolarPower {
     pub base_output: f32,
 }
 
+/// Spec 444 (Orbital Kessler Rings): the fraction of sunlight that
+/// reaches the surface through the orbital debris ring.
+///
+/// Written by
+/// [`apply_kessler_shadow`][crate::layer2::debris::apply_kessler_shadow]
+/// from the real [`OrbitalDebris`][crate::layer2::debris::OrbitalDebris]
+/// ledger/components, and read by [`update_solar_output_system`] in the
+/// same tick (the shadow system is scheduled `.before` it). `1.0` is a
+/// clear sky; the ring can cut at most half the light (multiplier
+/// floor `0.5` at a fully saturated ring).
+#[derive(Resource, Debug, Clone, Copy)]
+pub struct SolarIllumination {
+    /// Sunlight multiplier in `0.5..=1.0` under a kessler ring.
+    pub multiplier: f32,
+}
+
+impl Default for SolarIllumination {
+    fn default() -> Self {
+        Self { multiplier: 1.0 }
+    }
+}
+
 /// System to update the solar cycle based on simulation year.
 pub fn update_solar_cycle_system(mut state: ResMut<SolarCycleState>, time: Res<SimulationTime>) {
     let year = time.tick / TICKS_PER_YEAR;
@@ -99,6 +121,7 @@ pub fn update_solar_output_system(
     day_night: Option<Res<DayNightCycle>>,
     eclipse: Option<Res<crate::layer2::void_leviathan::LeviathanEclipse>>,
     traits: Option<Res<crate::layer1::quirks::PlanetaryTraits>>,
+    illumination: Option<Res<SolarIllumination>>,
     mut query: Query<(
         &mut PowerSource,
         &SolarPower,
@@ -138,8 +161,14 @@ pub fn update_solar_output_system(
         } else {
             1.0
         };
-        let total_modifier =
-            cycle_modifier * day_modifier * eclipse_modifier * quirk_solar_modifier;
+        // Spec 444: the kessler ring's shadow composes with every
+        // other modifier; absent resource = clear sky (1.0).
+        let kessler_modifier = illumination.as_deref().map_or(1.0, |i| i.multiplier);
+        let total_modifier = cycle_modifier
+            * day_modifier
+            * eclipse_modifier
+            * quirk_solar_modifier
+            * kessler_modifier;
         source.output = solar.base_output * total_modifier;
     }
 }

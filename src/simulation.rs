@@ -2246,6 +2246,9 @@ fn register_simulation_extended_systems(schedule: &mut Schedule) {
         crate::layer2::orbit::kessler_gambit::trigger_kessler_gambit_system,
         crate::layer2::debris::debris_accumulation_system
             .after(crate::layer2::combat::fleet_combat_system),
+        // Spec 444: the same destruction events feed the colony ledger.
+        crate::layer2::debris::accumulate_kessler_debris
+            .after(crate::layer2::combat::fleet_combat_system),
         crate::layer2::debris::debris_attrition_system
             .after(crate::layer2::debris::debris_accumulation_system),
         crate::layer2::debris::debris_decay_system,
