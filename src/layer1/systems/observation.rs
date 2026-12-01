@@ -65,9 +65,13 @@ pub fn register(schedule: &mut Schedule) {
             crate::layer1::psychology::simulacrum::simulacrum_broadcast_system,
             crate::layer1::core::integration::simulacrum_chronicle_bridge,
             crate::layer1::olfactory::scent_diffusion_system
+                .after(crate::layer1::olfactory::building_scent_bridge)
                 .after(crate::layer1::resources::waste_scent_bridge)
                 .after(crate::layer1::core::integration::flora_scent_bridge_system),
+            crate::layer1::olfactory::building_scent_bridge,
             crate::layer1::olfactory::scent_mood_system
+                .after(crate::layer1::olfactory::scent_diffusion_system),
+            crate::layer1::olfactory::scent_health_system
                 .after(crate::layer1::olfactory::scent_diffusion_system),
         )
             .in_set(Layer1SystemSet::Observation),
