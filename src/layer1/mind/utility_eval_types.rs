@@ -107,6 +107,8 @@ pub struct PopEvaluationQuery {
         Option<&'static crate::layer1::memetics::parasitic_broadcast::MemeticInfection>,
     pub bureaucratic_paralysis:
         Option<&'static crate::layer1::administration::bureaucratic_schism::BureaucraticParalysis>,
+    pub heirloom_virus:
+        Option<&'static crate::layer1::biology::heirloom_virus::ActiveHeirloomVirus>,
     pub health: Option<&'static Health>,
     pub job: Option<&'static Job>,
     pub is_silent: Option<&'static crate::layer1::stress::TraitSilent>,
@@ -149,6 +151,7 @@ impl PopEvalData {
             is_memetic_carrier: item.memetic_carrier.is_some(),
             memetic_infection: item.memetic_infection.copied(),
             bureaucratic_paralysis: item.bureaucratic_paralysis.is_some(),
+            has_active_heirloom_virus: item.heirloom_virus.is_some(),
             health: item.health.cloned(),
             job: item.job.copied(),
             insulation: 0.0,
@@ -239,6 +242,8 @@ pub struct PopEvalData {
     pub memetic_infection: Option<crate::layer1::memetics::parasitic_broadcast::MemeticInfection>,
     /// Whether the pop is frozen by contradictory decrees (Spec 443).
     pub bureaucratic_paralysis: bool,
+    /// Whether the pop carries the woken heirloom virus (Spec 445).
+    pub has_active_heirloom_virus: bool,
     /// Health of the pop, if any.
     pub health: Option<Health>,
     /// The pop's assigned job.
@@ -296,6 +301,7 @@ impl PopEvalData {
             is_memetic_carrier: false,
             memetic_infection: None,
             bureaucratic_paralysis: false,
+            has_active_heirloom_virus: false,
             health: None,
             job: None,
             insulation: 0.0,

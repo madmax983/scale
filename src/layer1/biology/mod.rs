@@ -45,7 +45,9 @@ pub use symbiotic_insurgency::*;
 pub mod xenoflora_addiction;
 pub use xenoflora_addiction::*;
 
+pub mod heirloom_virus;
 pub mod symbiotic_gear;
+pub use heirloom_virus::*;
 pub use symbiotic_gear::*;
 
 pub mod chromotaxis;

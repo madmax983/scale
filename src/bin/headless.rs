@@ -489,6 +489,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "status" | "s" => print_status(world),
         "stats" => print_stats(world),
         "kessler" => handle_kessler_command(world, &parts),
+        "heirloom" => handle_heirloom_command(world, &parts),
         "deaths" => print_deaths(world),
         "pops" | "p" => print_pops(world),
         "ghosts" => print_ghost_audit(world),
@@ -3086,6 +3087,101 @@ fn handle_import_command(_world: &mut World, parts: &[&str]) {
 /// Prints one compact, machine-parseable stats line for playtest snapshots.
 ///
 /// Format:
+/// Spec 445 headless seam: `heirloom` prints the virus panel —
+/// carriers stay off the record until the virus is revealed (by the
+/// activation wave or `heirloom research`); `heirloom seed [n]` marks
+/// the first n clean pops as dormant carriers (debug patient zero);
+/// `heirloom trigger <n>` retunes the dynamic population trigger;
+/// `heirloom research` reveals the virus to standard UI without
+/// waking it.
+fn handle_heirloom_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::biology::heirloom_virus::{
+        active_census, dormant_census, heirloom_visible_to_ui, DormantHeirloomVirus,
+        HeirloomVirusState, VirusTrigger,
+    };
+    match parts.get(1).copied() {
+        Some("seed") => {
+            let n: usize = parts.get(2).and_then(|v| v.parse().ok()).unwrap_or(1);
+            let targets: Vec<Entity> = world
+                .query_filtered::<Entity, (
+                    With<scale::layer1::pop::Pop>,
+                    Without<DormantHeirloomVirus>,
+                )>()
+                .iter(world)
+                .take(n)
+                .collect();
+            let seeded = targets.len();
+            for entity in targets {
+                world
+                    .entity_mut(entity)
+                    .insert(DormantHeirloomVirus::default());
+            }
+            println!(
+                "Seeded {seeded} dormant heirloom carrier(s). They pass it to their children in silence; retune with `heirloom trigger <population>` and run `tick` to wake the bloodline."
+            );
+        }
+        Some("trigger") => {
+            if let Some(n) = parts.get(2).and_then(|v| v.parse::<usize>().ok()) {
+                if let Some(mut trigger) = world.get_resource_mut::<VirusTrigger>() {
+                    trigger.population_threshold = n;
+                    trigger.armed = true;
+                } else {
+                    world.insert_resource(VirusTrigger {
+                        population_threshold: n,
+                        armed: true,
+                    });
+                }
+                println!(
+                    "Heirloom trigger retuned: the bloodline wakes at population {n}. Run `tick`."
+                );
+            } else {
+                println!("Usage: heirloom trigger <population>");
+            }
+        }
+        Some("research") => {
+            if let Some(mut state) = world.get_resource_mut::<HeirloomVirusState>() {
+                state.revealed = true;
+            } else {
+                world.insert_resource(HeirloomVirusState {
+                    revealed: true,
+                    ..Default::default()
+                });
+            }
+            println!(
+                "The bloodline anomaly is on file: heirloom carriers are now visible to standard UI."
+            );
+        }
+        _ => {
+            let dormant = dormant_census(world);
+            let active = active_census(world);
+            let revealed = world
+                .get_resource::<HeirloomVirusState>()
+                .is_some_and(heirloom_visible_to_ui);
+            let (activations, sabotages) = world
+                .get_resource::<HeirloomVirusState>()
+                .map_or((0, 0), |s| (s.total_activations, s.total_sabotages));
+            let threshold = world
+                .get_resource::<VirusTrigger>()
+                .map_or(100, |t| t.population_threshold);
+            let lines = if revealed {
+                format!(
+                    "Dormant carriers: {dormant}\nActive carriers: {active}\nTrigger: wakes at population {threshold}\nTotal activations: {activations}\nSabotage strikes: {sabotages}\n\nThe virus sleeps in a bloodline, passes parent to child, and wakes when the colony grows past the trigger — then trusted hands turn on life support and the generators. Debug: `heirloom seed [n]`, `heirloom trigger <population>`, `heirloom research`."
+                )
+            } else {
+                format!(
+                    "No anomalies on file. (The bloodline keeps its secrets until the virus wakes or someone researches it: `heirloom research`.)\nTrigger on file: population {threshold}\n\nDebug: `heirloom seed [n]`, `heirloom trigger <population>`, `heirloom research`."
+                )
+            };
+            print_dashboard_panel(
+                "THE HEIRLOOM VIRUS",
+                &lines,
+                Some(comfy_table::Color::Magenta),
+                Some(comfy_table::Attribute::Bold),
+            );
+        }
+    }
+}
+
 /// Spec 444: effective kessler ring density (0.0..=1.0) for STATS —
 /// the worse of the summed planet-component debris and the ledger.
 fn kessler_density(world: &mut World) -> f32 {
@@ -3876,7 +3972,7 @@ fn print_stats(world: &mut World) {
     let revterra_label = scale::layer2::reverse_terraforming::reverse_terraform_stats_label(world);
 
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{}",
         tick,
         scenario,
         pops,
@@ -4129,6 +4225,11 @@ fn print_stats(world: &mut World) {
         scale::layer1::administration::bureaucratic_schism::paralyzed_census(world),
         kessler_density(world),
         kessler_sunlight(world),
+        scale::layer1::biology::heirloom_virus::dormant_census(world),
+        scale::layer1::biology::heirloom_virus::active_census(world),
+        world
+            .get_resource::<scale::layer1::biology::heirloom_virus::HeirloomVirusState>()
+            .map_or(0, |s| s.total_sabotages),
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }

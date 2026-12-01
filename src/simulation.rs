@@ -792,6 +792,18 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 445 The Heirloom Virus: inheritance on both birth paths ->
+    // dynamic trigger wakes the bloodline -> active carriers sabotage
+    // critical systems.
+    schedule.add_systems(
+        (
+            crate::layer1::biology::heirloom_virus::inherit_heirloom_virus_repro_system,
+            crate::layer1::biology::heirloom_virus::inherit_heirloom_virus_birth_system,
+            crate::layer1::biology::heirloom_virus::check_heirloom_virus_trigger_system,
+            crate::layer1::biology::heirloom_virus::heirloom_sabotage_system,
+        )
+            .chain(),
+    );
     // Spec 443 The Bureaucratic Schism: loyalty coverage -> galactic
     // decrees issue/lapse -> loyal pops freeze under a contradiction
     // -> the freeze accrues stress -> episode watch chronicles.
@@ -917,6 +929,12 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
     world.init_resource::<crate::layer1::mimetic_plague::MimeticPlagueState>();
+    // Spec 445 The Heirloom Virus: trigger + ledger/reveal state, and
+    // the breeding event bus (first-tick pattern — the inheritance
+    // system reads it from tick one).
+    world.init_resource::<crate::layer1::biology::heirloom_virus::VirusTrigger>();
+    world.init_resource::<crate::layer1::biology::heirloom_virus::HeirloomVirusState>();
+    world.init_resource::<Events<crate::layer1::pop::ReproductionEvent>>();
     world.init_resource::<crate::layer1::administration::bureaucratic_schism::BureaucraticSchismState>();
     world.init_resource::<crate::layer1::subterranean_sea::SubterraneanSeaState>();
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.

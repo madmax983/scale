@@ -12,6 +12,11 @@ pub(crate) fn evaluate_sabotage(
     // sabotage is cold, breaks are hot.
     let best_utility = if data.is_nostalgic {
         100.0
+    } else if data.has_active_heirloom_virus {
+        // Lane 3 (Spec 445): the woken heirloom virus turns its carrier
+        // against advanced tech at fixed, driven utility — below a full
+        // nostalgia heat, above cold bitterness at its floor.
+        crate::layer1::biology::heirloom_virus::HEIRLOOM_SABOTAGE_UTILITY
     } else if data.dissatisfaction_total >= crate::layer1::social::dissatisfaction::BAND_BITTER {
         60.0 + 40.0 * data.dissatisfaction_total
     } else {
@@ -133,5 +138,26 @@ mod tests {
         assert_eq!(action, ActionType::Sabotage);
         assert_eq!(utility, 100.0);
         assert_eq!(target, Some(structure2)); // Closer advanced tech
+    }
+
+    #[test]
+    fn test_evaluate_sabotage_with_active_heirloom_virus() {
+        let mut data = default_pop_eval_data();
+        data.has_active_heirloom_virus = true;
+
+        let mut buffer = default_buffer();
+        let structure = Entity::from_raw(20);
+        let mut cand = ScorableCandidate::new(structure, GridPosition { x: 3, y: 0 });
+        cand.is_advanced_tech = true;
+        buffer.all_structures.push(cand);
+
+        let result = evaluate_sabotage(&data, &buffer);
+        let (action, utility, target) = result.unwrap();
+        assert_eq!(action, ActionType::Sabotage);
+        assert_eq!(
+            utility,
+            crate::layer1::biology::heirloom_virus::HEIRLOOM_SABOTAGE_UTILITY
+        );
+        assert_eq!(target, Some(structure));
     }
 }
