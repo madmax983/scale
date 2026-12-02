@@ -688,6 +688,13 @@ pub fn register(schedule: &mut Schedule) {
             .in_set(Layer1SystemSet::Observation),
     );
 
+    // Spec 449: overview cooldown lives in its own add_systems call —
+    // the tuple above is at Bevy's 20-system cap.
+    schedule.add_systems(
+        crate::layer1::overview_effect::observed_cooldown_system
+            .in_set(Layer1SystemSet::Observation),
+    );
+
     // Spec 431: void-weed cultivation/growth/decay live in their own
     // add_systems call — the tuple above is at Bevy's 20-system cap.
     schedule.add_systems(

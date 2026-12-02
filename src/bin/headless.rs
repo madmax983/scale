@@ -517,6 +517,9 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "crystal" => handle_crystal_command(world, &parts),
         "crystals" => print_crystals(world),
         "scent" => handle_scent_command(world, &parts),
+        "observe" => handle_observe_command(world, &parts),
+        "sky" => handle_sky_command(world, &parts),
+        "overview" => print_overview(world),
         "drop" => handle_drop_command(world, &parts),
         "drops" => print_drops(world),
         "recall" => handle_recall_command(world, &parts),
@@ -3983,6 +3986,9 @@ fn print_stats(world: &mut World) {
         .map(|m| (m.peak_foul(), m.peak_pleasant(), m.scented_tiles()))
         .unwrap_or((0.0, 0.0, 0));
 
+    // Spec 449: overview-effect census for STATS (full panel: `overview`).
+    let overview_census = scale::layer1::overview_effect::overview_census(world);
+
     // Spec 447: orbital-drop crates still on the ground awaiting haul.
     let dropped_crates = {
         let mut q =
@@ -3990,7 +3996,7 @@ fn print_stats(world: &mut World) {
         q.iter(world).count()
     };
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={}",
         tick,
         scenario,
         pops,
@@ -4256,6 +4262,9 @@ fn print_stats(world: &mut World) {
         grid_sparking,
         grid_max_ratio,
         grid_degraded,
+        overview_census.0,
+        overview_census.1,
+        overview_census.2,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -19347,4 +19356,73 @@ fn handle_truthraid_command(world: &mut World) {
         );
     }
     print_truth_market(world);
+}
+
+/// Spec 449: `observe [pop_id]` — send the first (or named) pop to the
+/// Observatory to look at the sky. The reaction lands next tick.
+fn handle_observe_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::overview_effect::ObserveEvent;
+    let target = parts.get(1).and_then(|s| s.parse::<u32>().ok());
+    let mut q = world.query_filtered::<bevy_ecs::entity::Entity, With<scale::layer1::pop::Pop>>();
+    let chosen = q
+        .iter(world)
+        .find(|e| target.is_none_or(|id| e.index() == id));
+    match chosen {
+        Some(entity) => {
+            let idx = entity.index();
+            world
+                .resource_mut::<bevy_ecs::event::Events<ObserveEvent>>()
+                .send(ObserveEvent { pop: entity });
+            println!("OBSERVE pop #{idx} looks at the sky through the Observatory.");
+        }
+        None => println!("OBSERVE no matching pop."),
+    }
+}
+
+/// Spec 449: `sky [hostile|clear|supernova|calm]` — set or show the
+/// orbital bridge state observers react to.
+fn handle_sky_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::overview_effect::{Layer2State, SkyWonder};
+    if world.get_resource::<Layer2State>().is_none() {
+        world.init_resource::<Layer2State>();
+    }
+    match parts.get(1).copied() {
+        Some("hostile") => {
+            world.resource_mut::<Layer2State>().hostile_fleets_in_orbit = true;
+            println!("SKY hostile fleet in orbit.");
+        }
+        Some("clear") => {
+            let mut sky = world.resource_mut::<Layer2State>();
+            sky.hostile_fleets_in_orbit = false;
+            sky.wonder = SkyWonder::None;
+            println!("SKY clear.");
+        }
+        Some("supernova") => {
+            world.resource_mut::<Layer2State>().wonder = SkyWonder::Supernova;
+            println!("SKY a distant star is dying brightly.");
+        }
+        Some("calm") => {
+            world.resource_mut::<Layer2State>().wonder = SkyWonder::None;
+            println!("SKY wonder faded.");
+        }
+        _ => {
+            let sky = world.resource::<Layer2State>();
+            println!(
+                "SKY hostile={} wonder={:?}",
+                sky.hostile_fleets_in_orbit, sky.wonder
+            );
+        }
+    }
+}
+
+/// Spec 449: `overview` — the overview-effect ledger panel.
+fn print_overview(world: &mut World) {
+    let (observations, dread, inspired) =
+        scale::layer1::overview_effect::overview_census(world);
+    let xp = world
+        .get_resource::<scale::layer1::overview_effect::OverviewLedger>()
+        .map_or(0.0, |l| l.science_xp_granted);
+    println!(
+        "OVERVIEW observations={observations} dread={dread} inspired={inspired} science_xp={xp:.1}"
+    );
 }
