@@ -48,7 +48,7 @@ fn test_cargo_cult_integration_end_to_end() {
         .resource_mut::<Events<OrbitalDropEvent>>()
         .send(OrbitalDropEvent {
             target: GridPosition { x: 5, y: 5 },
-            items: vec![ItemType::Scrap],
+            items: vec![ItemType::Scrap.into()],
             scatter_radius: 0,
         });
 
@@ -66,7 +66,7 @@ fn test_cargo_cult_integration_end_to_end() {
             .resource_mut::<Events<OrbitalDropEvent>>()
             .send(OrbitalDropEvent {
                 target: GridPosition { x: 5, y: 5 },
-                items: vec![ItemType::Scrap],
+                items: vec![ItemType::Scrap.into()],
                 scatter_radius: 0,
             });
     }

@@ -517,6 +517,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "crystal" => handle_crystal_command(world, &parts),
         "crystals" => print_crystals(world),
         "scent" => handle_scent_command(world, &parts),
+        "drop" => handle_drop_command(world, &parts),
+        "drops" => print_drops(world),
         "recall" => handle_recall_command(world, &parts),
         "recalls" => print_recalls(world),
         "fools" => handle_fools_command(world, &parts),
@@ -3977,8 +3979,15 @@ fn print_stats(world: &mut World) {
         .get_resource::<scale::layer1::olfactory::ScentMap>()
         .map(|m| (m.peak_foul(), m.peak_pleasant(), m.scented_tiles()))
         .unwrap_or((0.0, 0.0, 0));
+
+    // Spec 447: orbital-drop crates still on the ground awaiting haul.
+    let dropped_crates = {
+        let mut q =
+            world.query::<&scale::layer1::logistics::orbital_drop::DroppedCrate>();
+        q.iter(world).count()
+    };
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={}",
         tick,
         scenario,
         pops,
@@ -4239,6 +4248,7 @@ fn print_stats(world: &mut World) {
         scent.0,
         scent.1,
         scent.2,
+        dropped_crates,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -5024,6 +5034,88 @@ fn handle_scent_command(world: &mut World, parts: &[&str]) {
             println!("SCENT spawned {kind} emitter strength={strength} at ({x}, {y})");
         }
         _ => print_scent(world),
+    }
+}
+
+/// Spec 447: drop command - `drop <x> <y> [radius]` fires a standard
+/// orbital drop (food + scrap crates, scattered and flagged for
+/// hauling); `drop heavy <x> <y>` fires one heavy scrap crate on a
+/// direct hit, which craters soft ground. `drops` lists live crates.
+fn handle_drop_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::logistics::orbital_drop::{OrbitalDropEvent, OrbitalDropItem};
+    use scale::layer1::map::GridPosition;
+
+    let (heavy, coord_idx) = match parts.get(1).copied() {
+        Some("heavy") => (true, 2),
+        _ => (false, 1),
+    };
+    let (Ok(x), Ok(y)) = (
+        parts.get(coord_idx).copied().unwrap_or("").parse::<i32>(),
+        parts.get(coord_idx + 1).copied().unwrap_or("").parse::<i32>(),
+    ) else {
+        println!("Usage: drop [heavy] <x> <y> [radius]  |  drops");
+        return;
+    };
+    let (items, scatter_radius) = if heavy {
+        (
+            vec![OrbitalDropItem::with_amount(
+                scale::layer1::items::ItemType::Scrap,
+                50.0,
+            )],
+            0,
+        )
+    } else {
+        let radius: i32 = parts
+            .get(coord_idx + 2)
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        (
+            vec![
+                OrbitalDropItem::with_amount(scale::layer1::items::ItemType::Potato, 10.0),
+                OrbitalDropItem::with_amount(scale::layer1::items::ItemType::Scrap, 5.0),
+            ],
+            radius,
+        )
+    };
+    world.init_resource::<bevy_ecs::event::Events<OrbitalDropEvent>>();
+    world
+        .resource_mut::<bevy_ecs::event::Events<OrbitalDropEvent>>()
+        .send(OrbitalDropEvent {
+            target: GridPosition { x, y },
+            items,
+            scatter_radius,
+        });
+    println!("DROP orbital drop inbound at ({x}, {y}) radius={scatter_radius} heavy={heavy}");
+}
+
+/// Spec 447: list orbital-drop crates still on the ground.
+fn print_drops(world: &mut World) {
+    use scale::layer1::logistics::orbital_drop::{DroppedCrate, NeedsHauling};
+    use scale::layer1::map::GridPosition;
+
+    let mut rows: Vec<String> = Vec::new();
+    let mut q = world.query::<(
+        Entity,
+        &DroppedCrate,
+        &GridPosition,
+        Option<&NeedsHauling>,
+        Option<&scale::layer1::spoilage::Perishable>,
+    )>();
+    for (entity, crate_, pos, flagged, spoiling) in q.iter(world) {
+        rows.push(format!(
+            "#{} {:?} x{:.0} at ({}, {}) haul={} spoiling={}",
+            entity.index(),
+            crate_.item,
+            crate_.amount,
+            pos.x,
+            pos.y,
+            flagged.is_some(),
+            spoiling.is_some()
+        ));
+    }
+    println!("DROPS crates={}", rows.len());
+    for row in rows.iter().take(20) {
+        println!("  {row}");
     }
 }
 
@@ -8224,6 +8316,12 @@ fn print_help() {
                 ("crystal [x] [y]", "", "Debug: place a resonance crystal (Spec 1374)"),
                 ("crystals", "", "List resonance crystals + power (Spec 1374)"),
                 ("scent", "", "Olfactory map: peak scents + foulest tiles (Spec 446)"),
+                (
+                    "drop [heavy] <x> <y> [radius]",
+                    "",
+                    "Debug: orbital drop at (x, y); heavy = direct-hit scrap crate (Spec 447)",
+                ),
+                ("drops", "", "List orbital-drop crates awaiting haul (Spec 447)"),
                 (
                     "artifacts",
                     "",

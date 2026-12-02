@@ -122,7 +122,7 @@ mod tests {
             .resource_mut::<Events<OrbitalDropEvent>>()
             .send(OrbitalDropEvent {
                 target: GridPosition { x: 5, y: 5 },
-                items: vec![ItemType::Potato],
+                items: vec![ItemType::Potato.into()],
                 scatter_radius: 0,
             });
 
@@ -136,7 +136,7 @@ mod tests {
                 .resource_mut::<Events<OrbitalDropEvent>>()
                 .send(OrbitalDropEvent {
                     target: GridPosition { x: 5, y: 5 },
-                    items: vec![ItemType::Potato],
+                    items: vec![ItemType::Potato.into()],
                     scatter_radius: 0,
                 });
             app.update();

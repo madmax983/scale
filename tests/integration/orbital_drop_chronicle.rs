@@ -21,7 +21,7 @@ fn test_orbital_drop_emits_chronicle_event() {
     // Act
     let drop_event = OrbitalDropEvent {
         target: GridPosition { x: 10, y: 10 },
-        items: vec![ItemType::Scrap, ItemType::Potato],
+        items: vec![ItemType::Scrap.into(), ItemType::Potato.into()],
         scatter_radius: 5,
     };
     app.world_mut().send_event(drop_event);

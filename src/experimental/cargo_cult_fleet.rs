@@ -231,7 +231,7 @@ pub fn feed_cargo_cult_tether_system(
                 x: center_x as i32,
                 y: center_y as i32,
             },
-            items: reward_items,
+            items: reward_items.into_iter().map(Into::into).collect(),
             scatter_radius: 5,
         });
     }

@@ -371,12 +371,21 @@ fn find_and_target_generic_item(world: &mut World, pop_entity: Entity, pos: Grid
         .map(|(p, _)| *p)
         .collect();
 
-    let mut query = world.query::<(Entity, &GridPosition, &Item)>();
+    let mut query = world.query::<(
+        Entity,
+        &GridPosition,
+        &Item,
+        Option<&crate::layer1::logistics::orbital_drop::NeedsHauling>,
+    )>();
 
     let mut best = None;
     let mut min_dist = i32::MAX;
+    // Spec 447: crates flagged NeedsHauling (orbital drops) are
+    // retrieved before ordinary loose items, nearest flagged first.
+    let mut best_flagged = None;
+    let mut min_flagged_dist = i32::MAX;
 
-    for (e, p, _) in query.iter(world) {
+    for (e, p, _, flagged) in query.iter(world) {
         if is_drone {
             if let Some(grid) = world.get_resource::<ZoneGrid>() {
                 if grid.get(p.x, p.y) == ZoneType::Sanctuary {
@@ -390,13 +399,17 @@ fn find_and_target_generic_item(world: &mut World, pop_entity: Entity, pos: Grid
         }
 
         let dist = manhattan_distance(&pos, p);
+        if flagged.is_some() && dist < min_flagged_dist {
+            min_flagged_dist = dist;
+            best_flagged = Some((e, *p));
+        }
         if dist < min_dist {
             min_dist = dist;
             best = Some((e, *p));
         }
     }
 
-    set_hauler_target(world, pop_entity, best);
+    set_hauler_target(world, pop_entity, best_flagged.or(best));
 }
 
 fn try_drop_off_gene_bank(
