@@ -27,6 +27,9 @@ pub mod cable_heat;
 #[cfg(test)]
 mod cable_heat_tests;
 pub mod load_limits;
+pub mod grid_instability;
+#[cfg(test)]
+mod grid_instability_tests;
 pub mod phantom_grid;
 #[cfg(test)]
 mod phantom_grid_tests;

@@ -1211,8 +1211,13 @@ fn render_bio_status(frame: &mut Frame, area: Rect, bio: &Biocompatibility) {
 }
 
 fn render_power_cable_info(frame: &mut Frame, area: Rect, cable: &PowerCable) {
-    let load_color = if cable.current_load > cable.capacity {
-        Color::Red
+    // Spec 448 visual feedback: sparking cables (load >= 1.5x capacity)
+    // render in warning orange with a SPARKING tag, glowing cables
+    // (>1.0x, below sparking) in yellow — both before any fire starts.
+    let load_color = if cable.is_sparking() {
+        Color::Rgb(255, 140, 0)
+    } else if cable.is_overloaded() {
+        Color::Yellow
     } else {
         Color::Cyan
     };
@@ -1221,19 +1226,25 @@ fn render_power_cable_info(frame: &mut Frame, area: Rect, cable: &PowerCable) {
     } else {
         0.0
     };
-    frame.render_widget(
-        Paragraph::new(Line::from(vec![
-            Span::raw("⚡ Cable Load: "),
-            Span::styled(
-                format!(
-                    "{:.0}/{:.0} ({:.0}%)",
-                    cable.current_load, cable.capacity, load_pct
-                ),
-                Style::default().fg(load_color),
+    let mut spans = vec![
+        Span::raw("⚡ Cable Load: "),
+        Span::styled(
+            format!(
+                "{:.0}/{:.0} ({:.0}%)",
+                cable.current_load, cable.capacity, load_pct
             ),
-        ])),
-        area,
-    );
+            Style::default().fg(load_color),
+        ),
+    ];
+    if cable.is_sparking() {
+        spans.push(Span::styled(
+            " SPARKING — glowing hot",
+            Style::default().fg(Color::Rgb(255, 140, 0)),
+        ));
+    } else if cable.is_overloaded() {
+        spans.push(Span::styled(" glowing", Style::default().fg(Color::Yellow)));
+    }
+    frame.render_widget(Paragraph::new(Line::from(spans)), area);
 }
 
 fn render_battery_info(frame: &mut Frame, area: Rect, battery: &Battery) {
