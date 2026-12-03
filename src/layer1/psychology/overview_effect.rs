@@ -41,6 +41,10 @@
 //!   [`observed_cooldown_system`] counts it down and removes it.
 //! - Knowledge scaling: XP scales with the sky — base 10, +50 for a
 //!   supernova — instead of a flat grant for every sky.
+//! - Light pollution (spec 450, section 7): XP is further scaled by the
+//!   sky clarity at the observing pop's tile — outdoor lights near the
+//!   observatory wash out the sky and shrink the grant; a dark site
+//!   observes at full value.
 
 use crate::layer1::core::chronicle::{AddChronicleEvent, EventImportance};
 use crate::layer1::morale::{MoodModifier, Morale};
@@ -176,25 +180,44 @@ pub fn overview_reaction(traits: Option<&Traits>, sky: &Layer2State) -> Overview
 ///
 /// Pops on cooldown ([`ObservedRecently`]) are skipped entirely — no XP,
 /// no mood, no ledger entry — so the telescope cannot be spammed.
-#[allow(clippy::type_complexity)]
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub fn overview_effect_system(
     mut events: EventReader<ObserveEvent>,
     mut query: Query<
-        (Option<&mut Skills>, Option<&Traits>, Option<&mut Morale>),
+        (
+            Option<&mut Skills>,
+            Option<&Traits>,
+            Option<&mut Morale>,
+            Option<&crate::layer1::map::GridPosition>,
+        ),
         Without<ObservedRecently>,
     >,
     sky: Option<Res<Layer2State>>,
+    glow_grid: Option<Res<crate::layer1::environment::light_pollution::SkyGlowGrid>>,
+    sky_glow: Option<Res<crate::layer1::environment::light_pollution::SkyGlow>>,
     mut ledger: Option<ResMut<OverviewLedger>>,
     mut chronicle: EventWriter<AddChronicleEvent>,
     mut commands: Commands,
 ) {
     let sky = sky.map_or_else(Layer2State::default, |s| s.clone());
     for ev in events.read() {
-        let Ok((skills, traits, morale)) = query.get_mut(ev.pop) else {
+        let Ok((skills, traits, morale, pos)) = query.get_mut(ev.pop) else {
             continue;
         };
         let reaction = overview_reaction(traits, &sky);
-        let xp = OBSERVE_SCIENCE_XP + sky.wonder.xp_bonus();
+        // Spec 450 section 7: sky glow above the observer limits the
+        // Observe action's output. Clarity is 1.0 under a dark sky (and
+        // whenever no glow state exists, e.g. in unit worlds), so dark
+        // colonies observe exactly as before.
+        let global_glow = sky_glow.as_deref().map_or(0.0, |g| g.global_level);
+        let local_glow = crate::layer1::environment::light_pollution::local_sky_glow(
+            glow_grid.as_deref(),
+            global_glow,
+            pos,
+        );
+        let clarity =
+            crate::layer1::environment::light_pollution::sky_clarity(local_glow);
+        let xp = (OBSERVE_SCIENCE_XP + sky.wonder.xp_bonus()) * clarity;
         if let Some(mut skills) = skills {
             skills.add_xp(SkillType::Science, xp);
         }
@@ -452,6 +475,38 @@ mod tests {
         schedule.run(&mut world);
         assert!(world.get::<Morale>(pop).unwrap().modifiers.is_empty());
         assert_eq!(world.resource::<OverviewLedger>().observations, 1);
+    }
+
+    #[test]
+    fn test_light_pollution_scales_observe_xp() {
+        // Spec 450 section 7: sky glow above the observer limits the
+        // Observe action's output. A pop under a sky with local glow 50
+        // (clarity 0.5) earns half the usual Science XP.
+        use crate::layer1::environment::light_pollution::SkyGlowGrid;
+        use crate::layer1::map::GridPosition;
+        let (mut world, mut schedule) = run_world();
+        let mut grid = SkyGlowGrid::new(20, 20);
+        grid.set(5, 5, 50.0);
+        world.insert_resource(grid);
+        let pop = world
+            .spawn((
+                Pop,
+                Skills::default(),
+                Morale::default(),
+                GridPosition { x: 5, y: 5 },
+            ))
+            .id();
+        observe(&mut world, pop);
+        schedule.run(&mut world);
+        assert_eq!(
+            world.get::<Skills>(pop).unwrap().get_xp(SkillType::Science),
+            OBSERVE_SCIENCE_XP * 0.5,
+            "light pollution must scale Observe XP by local sky clarity"
+        );
+        assert_eq!(
+            world.resource::<OverviewLedger>().science_xp_granted,
+            OBSERVE_SCIENCE_XP * 0.5
+        );
     }
 
     #[test]
