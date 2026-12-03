@@ -249,6 +249,39 @@ fn find_path_internal(
     // set lookups instead of per-tile world scans.
     let hull_tiles = crate::layer1::shipbreaking::hull_positions(world);
 
+    // Spec 452 The Commuter Tax: snapshot tolled transit tiles once for
+    // the whole search (same archetype-scan pattern as psychic stains),
+    // plus the travelling pop's wallet balance when a pop is pathing.
+    // Broke pops get a heavy extra cost on tolled tiles and naturally
+    // detour onto slower free routes; rich pops pay a small premium.
+    let mut toll_map: bevy::utils::HashMap<(i32, i32), f32> = bevy::utils::HashMap::default();
+    {
+        let toll_id = world.components().component_id::<crate::layer1::infrastructure::transit::Toll>();
+        let infra_id = world.components().component_id::<crate::layer1::infrastructure::transit::TransitInfrastructure>();
+        let pos_id = world.components().component_id::<crate::layer1::GridPosition>();
+        if let (Some(toll_id), Some(infra_id), Some(pos_id)) = (toll_id, infra_id, pos_id) {
+            for archetype in world.archetypes().iter() {
+                if !(archetype.contains(toll_id) && archetype.contains(infra_id) && archetype.contains(pos_id)) {
+                    continue;
+                }
+                for entity in archetype.entities() {
+                    if let (Some(pos), Some(toll)) = (
+                        world.get::<crate::layer1::GridPosition>(entity.id()),
+                        world.get::<crate::layer1::infrastructure::transit::Toll>(entity.id()),
+                    ) {
+                        toll_map.insert((pos.x, pos.y), toll.cost);
+                    }
+                }
+            }
+        }
+    }
+    let pop_credits: Option<f32> = credentials.and_then(|c| {
+        world
+            .get::<crate::layer1::economy::Wallet>(c.entity)
+            .map(|w| w.credits)
+    });
+
+
     let mut came_from: bevy::utils::HashMap<usize, u32> = bevy::utils::HashMap::default();
     let mut cost_so_far: bevy::utils::HashMap<usize, i32> = bevy::utils::HashMap::default();
     let mut open_set = BinaryHeap::new();
@@ -371,7 +404,12 @@ fn find_path_internal(
             #[cfg(not(feature = "nova"))]
             let ghost_cost = 0;
 
-            let base_cost = t_cost + c_cost + clutter_cost + stain_cost + ghost_cost;
+            // Spec 452: tolled tiles cost extra (see toll_map above).
+            let toll_cost = toll_map.get(&(next.0, next.1)).map_or(0, |cost| {
+                crate::layer1::infrastructure::commuter_tax::toll_path_cost(*cost, pop_credits)
+            });
+
+            let base_cost = t_cost + c_cost + clutter_cost + stain_cost + ghost_cost + toll_cost;
 
             // Calculate wind penalty
             let wind_penalty = wind_grid.map_or(1.0, |wg| {

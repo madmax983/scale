@@ -16,3 +16,7 @@ pub use ancient::*;
 pub mod subconscious_grid;
 
 pub mod security_door;
+
+pub mod commuter_tax;
+#[cfg(test)]
+pub mod commuter_tax_tests;

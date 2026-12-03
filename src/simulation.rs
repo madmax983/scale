@@ -929,6 +929,8 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
     world.init_resource::<crate::layer1::mimetic_plague::MimeticPlagueState>();
+    // Spec 452 The Commuter Tax: toll ledger (first-tick pattern).
+    world.init_resource::<crate::layer1::infrastructure::commuter_tax::TollLedger>();
     // Spec 445 The Heirloom Virus: trigger + ledger/reveal state, and
     // the breeding event bus (first-tick pattern — the inheritance
     // system reads it from tick one).

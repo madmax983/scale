@@ -523,6 +523,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "glow" => print_glow(world),
         "will" => handle_will_command(world, &parts),
         "tap" => handle_tap_command(world, &parts),
+        "toll" => handle_toll_command(world, &parts),
+        "tolls" => print_tolls(world),
         "taps" => print_taps(world),
         "tapcutoff" => handle_tapcutoff_command(world),
         "wills" => print_wills(world),
@@ -4013,8 +4015,11 @@ fn print_stats(world: &mut World) {
             world.query::<&scale::layer1::logistics::orbital_drop::DroppedCrate>();
         q.iter(world).count()
     };
+        // Spec 452 The Commuter Tax census for STATS (panel: `tolls`).
+    let (toll_count, toll_collected, toll_unpaid) =
+        scale::layer1::infrastructure::commuter_tax::commuter_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={}",
         tick,
         scenario,
         pops,
@@ -4298,6 +4303,9 @@ fn print_stats(world: &mut World) {
         tap_census.3,
         tap_census.4,
         tap_census.5,
+        toll_count,
+        toll_collected,
+        toll_unpaid
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -19624,6 +19632,48 @@ fn print_taps(world: &mut World) {
     println!(
         "TAPS taps={taps} active={active} power={power:.1} zones={zones} dilated={dilated} cutoffs={cutoffs}"
     );
+}
+
+/// Spec 452 "The Commuter Tax": `toll set <x> <y> <cost> [speed]` /
+/// `toll clear <x> <y>` — manage tolled transit tiles.
+fn handle_toll_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::infrastructure::commuter_tax::{clear_toll, set_toll};
+    match parts.get(1).copied().unwrap_or("list") {
+        "set" => {
+            let x = parts.get(2).and_then(|v| v.parse::<i32>().ok()).unwrap_or(5);
+            let y = parts.get(3).and_then(|v| v.parse::<i32>().ok()).unwrap_or(5);
+            let cost = parts.get(4).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0).max(0.0);
+            let speed = parts.get(5).and_then(|v| v.parse::<f32>().ok()).unwrap_or(2.0).max(1.0);
+            set_toll(world, x, y, cost, speed);
+            println!("TOLL tolled transit at ({x}, {y}) cost={cost:.1} speed={speed:.1}. Run `tolls` for the panel.");
+        }
+        "clear" => {
+            let x = parts.get(2).and_then(|v| v.parse::<i32>().ok()).unwrap_or(5);
+            let y = parts.get(3).and_then(|v| v.parse::<i32>().ok()).unwrap_or(5);
+            if clear_toll(world, x, y) {
+                println!("TOLL toll cleared at ({x}, {y}) — tile is now free transit.");
+            } else {
+                println!("TOLL no toll at ({x}, {y}).");
+            }
+        }
+        _ => print_tolls(world),
+    }
+}
+
+/// Spec 452: `tolls` — tolled-tile + ledger panel.
+fn print_tolls(world: &mut World) {
+    use scale::layer1::infrastructure::commuter_tax::{toll_tiles, TollLedger};
+    let tiles = toll_tiles(world);
+    let (collected, payments, unpaid, stress) = world
+        .get_resource::<TollLedger>()
+        .map_or((0.0, 0, 0, 0.0), |l| (l.collected, l.payments, l.unpaid, l.stress_inflicted));
+    println!(
+        "TOLLS tolled={} collected={collected:.1} payments={payments} unpaid={unpaid} stress_inflicted={stress:.1}",
+        tiles.len()
+    );
+    for (x, y, cost, speed) in tiles {
+        println!("TOLL tile=({x}, {y}) cost={cost:.1} speed={speed:.1}");
+    }
 }
 
 /// Spec 452: `tapcutoff` — raise hostiles overhead (`sky hostile`

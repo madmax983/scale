@@ -28,21 +28,70 @@ use bevy::utils::HashMap;
 
 /// System to deduct wealth or apply stress for pops using toll transit infrastructure.
 /// ⚡ Bolt Optimization: Uses `bevy::utils::HashMap` (AHash) and pre-allocates capacity to reduce hashing overhead and heap allocations.
+#[allow(clippy::type_complexity)]
 pub fn transit_toll_system(
-    mut pops: Query<(&GridPosition, &mut Wallet, &mut StressTracker), Changed<GridPosition>>,
+    mut pops: Query<
+        (
+            Entity,
+            &GridPosition,
+            &mut Wallet,
+            &mut StressTracker,
+            Option<&mut crate::layer1::morale::Morale>,
+        ),
+        Changed<GridPosition>,
+    >,
     roads: Query<(&GridPosition, &Toll), With<TransitInfrastructure>>,
+    mut ledger: Option<ResMut<crate::layer1::infrastructure::commuter_tax::TollLedger>>,
 ) {
     let mut toll_map = HashMap::with_capacity(roads.iter().len());
     for (pos, toll) in roads.iter() {
         toll_map.insert(*pos, toll.cost);
     }
 
-    for (pop_pos, mut wallet, mut stress) in pops.iter_mut() {
+    for (entity, pop_pos, mut wallet, mut stress, morale) in pops.iter_mut() {
+        // Entry-only guard (Spec 452): with a ledger present, a pop
+        // already charged on this exact tile is not charged again,
+        // even if `Changed` re-fires (e.g. a recreated schedule).
+        if let Some(ledger) = ledger.as_deref_mut() {
+            if ledger.last_charged.get(&entity) == Some(&(pop_pos.x, pop_pos.y)) {
+                continue;
+            }
+            if !toll_map.contains_key(pop_pos) {
+                ledger.last_charged.remove(&entity);
+            }
+        }
         if let Some(&cost) = toll_map.get(pop_pos) {
+            if cost <= 0.0 {
+                continue;
+            }
             if wallet.credits >= cost {
                 wallet.credits -= cost;
+                if let Some(ledger) = ledger.as_deref_mut() {
+                    ledger.collected += cost;
+                    ledger.payments += 1;
+                    ledger.last_charged.insert(entity, (pop_pos.x, pop_pos.y));
+                }
             } else {
-                stress.accumulated_stress += cost * 2.0;
+                // Spec 452: cannot afford the toll -> stress + a real
+                // morale hit (MoodModifier on the Morale component),
+                // and the ledger records the unpaid crossing. The pop
+                // still crossed this once; A* toll avoidance
+                // (commuter_tax::toll_path_cost) is what pushes broke
+                // pops onto slower free routes next time.
+                let stress_added = cost * 2.0;
+                stress.accumulated_stress += stress_added;
+                if let Some(mut morale) = morale {
+                    morale.add_modifier(crate::layer1::morale::MoodModifier {
+                        label: "Commuter Toll".to_string(),
+                        value: crate::layer1::infrastructure::commuter_tax::UNPAID_TOLL_MORALE_PENALTY,
+                        duration: crate::layer1::infrastructure::commuter_tax::UNPAID_TOLL_MORALE_DURATION,
+                    });
+                }
+                if let Some(ledger) = ledger.as_deref_mut() {
+                    ledger.unpaid += 1;
+                    ledger.stress_inflicted += stress_added;
+                    ledger.last_charged.insert(entity, (pop_pos.x, pop_pos.y));
+                }
             }
         }
     }
