@@ -275,6 +275,16 @@ pub fn register(schedule: &mut Schedule) {
                 .after(crate::layer1::entities::pop::handle_pop_death_system)
                 .before(crate::layer1::health::despawn_dead_entities_system),
             crate::layer1::social::martyrdom::tick_martyrdom_system,
+            // Spec 451 The Spiteful Will: must read the deceased's
+            // Traits/Inventory/Stash before the corpse is despawned, so
+            // it runs in Consumption like martyrdom — after PopDied is
+            // emitted and before despawn. (It previously lived in
+            // Observation, which runs after Consumption/despawn, so
+            // Added<Dead> pops were already gone and wills never fired
+            // in the live schedule.)
+            crate::layer1::spiteful_will::process_spiteful_will_system
+                .after(crate::layer1::entities::pop::handle_pop_death_system)
+                .before(crate::layer1::health::despawn_dead_entities_system),
             // Spec 361 The Posthumous Work Shift: raise a digital ghost
             // for pops who died mid-shift — after PopDied is emitted,
             // before the corpse is despawned (its Job/action are read).

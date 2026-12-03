@@ -665,7 +665,6 @@ pub fn register(schedule: &mut Schedule) {
             crate::layer1::void_weed::process_void_weed_trade_system,
             crate::layer1::void_weed::evaluate_smuggling_heat_system,
             crate::layer1::overview_effect::overview_effect_system,
-            crate::layer1::spiteful_will::process_spiteful_will_system,
             crate::layer1::spiteful_will::process_override_will_system,
             crate::layer1::integration::override_will_chronicle_bridge
                 .after(crate::layer1::spiteful_will::process_override_will_system),
@@ -685,6 +684,13 @@ pub fn register(schedule: &mut Schedule) {
             crate::layer1::spore_diplomat::spore_stat_boost_system,
             crate::layer1::spore_diplomat::spore_stat_remove_system,
         )
+            .in_set(Layer1SystemSet::Observation),
+    );
+
+    // Spec 451: will-grudge countdown lives in its own add_systems
+    // call — the tuple above is at Bevy's 20-system cap.
+    schedule.add_systems(
+        crate::layer1::spiteful_will::will_grudge_decay_system
             .in_set(Layer1SystemSet::Observation),
     );
 

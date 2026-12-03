@@ -521,6 +521,9 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "sky" => handle_sky_command(world, &parts),
         "overview" => print_overview(world),
         "glow" => print_glow(world),
+        "will" => handle_will_command(world, &parts),
+        "wills" => print_wills(world),
+        "override" => handle_override_command(world),
         "lamp" => handle_lamp_command(world, &parts),
         "drop" => handle_drop_command(world, &parts),
         "drops" => print_drops(world),
@@ -3995,6 +3998,9 @@ fn print_stats(world: &mut World) {
     let glow_census =
         scale::layer1::environment::light_pollution::light_pollution_census(world);
 
+    // Spec 451: spiteful-will census for STATS (full panel: `wills`).
+    let will_census = scale::layer1::spiteful_will::will_census(world);
+
     // Spec 447: orbital-drop crates still on the ground awaiting haul.
     let dropped_crates = {
         let mut q =
@@ -4002,7 +4008,7 @@ fn print_stats(world: &mut World) {
         q.iter(world).count()
     };
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={}",
         tick,
         scenario,
         pops,
@@ -4276,6 +4282,10 @@ fn print_stats(world: &mut World) {
         glow_census.2,
         glow_census.3,
         glow_census.4,
+        will_census.0,
+        will_census.1,
+        will_census.2,
+        will_census.3,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -19468,4 +19478,155 @@ fn handle_lamp_command(world: &mut World, parts: &[&str]) {
         scale::layer1::map::GridPosition { x, y },
     ));
     println!("LAMP outdoor lamp raised at ({x}, {y}) intensity={intensity:.1}.");
+}
+
+/// Spec 451: `will [pop_id|name]` — debug: stage a spiteful death.
+/// The chosen pop (first pop if unnamed) is confirmed Spiteful, given
+/// a tool to leave if they hold nothing, set against a rival (the next
+/// pop, affinity -90), given a colony pet if they have none, and then
+/// killed (`Dead`) — the will executes next tick. Watch `wills`,
+/// STATS wills=, and the chronicle.
+fn handle_will_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::biology::health::Dead;
+    let found: Option<(Entity, String)> = match parts.get(1) {
+        None => world
+            .query::<(Entity, &Pop, &PopName)>()
+            .iter(world)
+            .next()
+            .map(|(e, _, n)| (e, n.0.clone())),
+        Some(id_str) => match id_str.parse::<u32>() {
+            Ok(id) => find_pop_by_id(world, id),
+            Err(_) => world
+                .query::<(Entity, &Pop, &PopName)>()
+                .iter(world)
+                .find(|(_, _, n)| n.0.eq_ignore_ascii_case(id_str))
+                .map(|(e, _, n)| (e, n.0.clone())),
+        },
+    };
+    let Some((entity, name)) = found else {
+        println!("WILL no matching pop.");
+        return;
+    };
+    let id = entity.index();
+    // A rival: the first other living pop.
+    let rival: Option<Entity> = world
+        .query_filtered::<Entity, With<Pop>>()
+        .iter(world)
+        .find(|e| *e != entity);
+    // Spiteful, holding something, hating the rival.
+    {
+        let mut added = false;
+        if let Some(mut traits) = world.get_mut::<scale::layer1::traits::Traits>(entity) {
+            traits.add(scale::layer1::traits::Trait::Spiteful);
+            added = true;
+        }
+        if !added {
+            let mut traits = scale::layer1::traits::Traits::default();
+            traits.add(scale::layer1::traits::Trait::Spiteful);
+            world.entity_mut(entity).insert(traits);
+        }
+    }
+    let holds_something = world
+        .get::<scale::layer1::inventory::Inventory>(entity)
+        .is_some_and(|inv| !inv.items.is_empty());
+    if !holds_something {
+        let item = scale::layer1::inventory::InventoryItem {
+            item_type: scale::layer1::items::ItemType::Tool,
+            entity: None,
+        };
+        if let Some(mut inv) = world.get_mut::<scale::layer1::inventory::Inventory>(entity) {
+            inv.add(item);
+        } else {
+            world.entity_mut(entity).insert(scale::layer1::inventory::Inventory {
+                items: vec![item],
+                capacity: 20,
+            });
+        }
+    }
+    if let Some(rival) = rival {
+        let updated = if let Some(mut rels) =
+            world.get_mut::<scale::layer1::social::Relationships>(entity)
+        {
+            rels.set_affinity(rival, -90.0);
+            true
+        } else {
+            false
+        };
+        if !updated {
+            world.entity_mut(entity).insert(
+                scale::layer1::social::Relationships::with_affinity(rival, -90.0),
+            );
+        }
+    }
+    // A colony pet to inherit, if the deceased has none of their own.
+    let has_pet = {
+        let mut q = world.query::<&scale::layer1::social::pets::Pet>();
+        q.iter(world).any(|pet| pet.owner_entity == entity)
+    };
+    if !has_pet {
+        world.spawn((
+            scale::layer1::fauna::Fauna::default(),
+            scale::layer1::social::pets::Pet { owner_entity: entity },
+        ));
+    }
+    world.entity_mut(entity).insert(Dead);
+    println!(
+        "WILL {name} (id {id}) dies spiteful. The will executes next tick — check `wills`, STATS wills=, and the chronicle."
+    );
+}
+
+/// Spec 451: `wills` — the spiteful-will ledger panel.
+fn print_wills(world: &mut World) {
+    let (executed, overridden, items, grudges) =
+        scale::layer1::spiteful_will::will_census(world);
+    println!(
+        "WILLS executed={executed} overridden={overridden} items_bequeathed={items} grudges={grudges}"
+    );
+    if let Some(ledger) = world.get_resource::<scale::layer1::spiteful_will::WillLedger>() {
+        for record in &ledger.records {
+            println!(
+                "WILL deceased={} beneficiary={} denied_rival={} items={} stash={:.0} condition={} overridden={}",
+                record.deceased_name,
+                record.beneficiary.label(),
+                record
+                    .denied_rival
+                    .map_or_else(|| "none".to_string(), |e| format!("#{}", e.index())),
+                record.items.len(),
+                record.stash_total,
+                record.condition.label(),
+                record.overridden,
+            );
+        }
+    }
+}
+
+/// Spec 451: `override` — the player confiscates the latest live
+/// spiteful will. The bequeathed items are clawed back and the
+/// deceased's friends plus the denied rival take the unrest.
+fn handle_override_command(world: &mut World) {
+    use scale::layer1::spiteful_will::OverrideWillEvent;
+    let affected: Option<(String, Vec<Entity>)> =
+        world
+            .get_resource::<scale::layer1::spiteful_will::WillLedger>()
+            .and_then(|ledger| {
+                ledger.records.iter().rev().find(|r| !r.overridden).map(|r| {
+                    let mut pops = r.friends.clone();
+                    if let Some(rival) = r.denied_rival {
+                        pops.push(rival);
+                    }
+                    (r.deceased_name.clone(), pops)
+                })
+            });
+    match affected {
+        Some((name, pops)) => {
+            world.init_resource::<bevy_ecs::event::Events<OverrideWillEvent>>();
+            world
+                .resource_mut::<bevy_ecs::event::Events<OverrideWillEvent>>()
+                .send(OverrideWillEvent { affected_pops: pops });
+            println!(
+                "OVERRIDE the will of {name} is confiscated for the colony. The heirs will not forget this."
+            );
+        }
+        None => println!("OVERRIDE no live spiteful will to override."),
+    }
 }

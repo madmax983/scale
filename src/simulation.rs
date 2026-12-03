@@ -1568,6 +1568,7 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<Events<crate::layer1::logistics::mycelial::ContaminationEvent>>();
     world.init_resource::<Events<crate::layer1::resources::MiningEvent>>();
     world.init_resource::<Events<crate::layer1::spiteful_will::InheritanceEvent>>();
+    world.init_resource::<crate::layer1::spiteful_will::WillLedger>();
     if !world
         .contains_resource::<Events<crate::layer1::nature::biosphere_empathy::FloraDamagedEvent>>()
     {
