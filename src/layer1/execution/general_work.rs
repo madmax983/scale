@@ -124,6 +124,7 @@ struct WorkerQuery {
     linguistics: Option<&'static Linguistics>,
     fog: Option<&'static MentalFog>,
     cryo: Option<&'static crate::layer1::cryo_shock::CryoShock>,
+    dilated: Option<&'static crate::layer1::tech::event_horizon_tap::InTimeDilation>,
     ostracized: Option<&'static crate::layer1::social::grievances::Ostracized>,
     on_strike: Has<crate::layer1::culture::memorial_revolt::OnStrike>,
     nostalgia_infected: Has<crate::layer1::social::nostalgia_plague::NostalgiaInfection>,
@@ -207,6 +208,10 @@ fn collect_workers_by_target(
             // severity that halves their movement halves their work.
             let cryo_mod =
                 crate::layer1::cryo_shock::cryo_shock_work_multiplier(item.cryo);
+            // Spec 452: pops inside a time-dilation zone work at the
+            // dilation multiplier (10%) — same seam pattern as cryo.
+            let dilation_mod =
+                crate::layer1::tech::event_horizon_tap::dilation_work_multiplier(item.dilated);
 
             (
                 item.mt.target_entity,
@@ -221,7 +226,8 @@ fn collect_workers_by_target(
                         * fog_mod
                         * nostalgia_mod
                         * cult_mod
-                        * cryo_mod,
+                        * cryo_mod
+                        * dilation_mod,
                     job: item.job.copied(),
                     dialect: item.dialect.copied().unwrap_or_default(),
                     linguistics: item.linguistics.cloned().unwrap_or_default(),

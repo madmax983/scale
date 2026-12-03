@@ -179,6 +179,8 @@ pub fn register(schedule: &mut Schedule) {
             crate::layer1::tech::event_horizon_tap::apply_time_dilation_system
                 .after(crate::layer1::pop::reset_speed_system)
                 .before(apply_lighting_penalties_system),
+            crate::layer1::tech::event_horizon_tap::refresh_pop_dilation_markers_system
+                .after(crate::layer1::tech::event_horizon_tap::apply_time_dilation_system),
             crate::layer1::tech::apply_cognitive_overclocking_system
                 .after(crate::layer1::pop::reset_speed_system)
                 .before(apply_lighting_penalties_system),
@@ -243,6 +245,19 @@ pub fn register(schedule: &mut Schedule) {
             crate::layer1::sonic_suppression::apply_nausea_effects_system
                 .after(crate::layer1::sonic_suppression::sonic_suppression_system),
             crate::layer1::combat::combat_cooldown_system.after(process_start_plan_system),
+        )
+            .in_set(Layer1SystemSet::Execution),
+    );
+
+    // Spec 452: tap power, instability fluctuation, and the safety
+    // cutoff live in their own add_systems call (tuple caps above).
+    // Execution runs before Economy, so the tap's finite output is what
+    // power_grid_system sums this tick.
+    schedule.add_systems(
+        (
+            crate::layer1::tech::event_horizon_tap::tap_power_system,
+            crate::layer1::tech::event_horizon_tap::fluctuate_instability_system,
+            crate::layer1::tech::event_horizon_tap::tap_safety_cutoff_system,
         )
             .in_set(Layer1SystemSet::Execution),
     );
