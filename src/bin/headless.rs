@@ -602,6 +602,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "tether" => handle_tether_command(world, &parts),
         "tethers" => print_tethers(world),
         "nanoforge" => handle_nanoforge_command(world, &parts),
+        "gravdebt" => handle_gravdebt_command(world, &parts),
         "goo" => handle_goo_command(world, &parts),
         "coredrill" => handle_coredrill_command(world, &parts),
         "coredrills" => print_coredrills(world),
@@ -4023,8 +4024,11 @@ fn print_stats(world: &mut World) {
     // Spec 453: nanoforge / grey goo census for STATS (panel: `nanoforge`).
     let (nanoforge_count, goo_count, max_breach_risk) =
         scale::layer1::nanite_fabrication::nanite_stats(world);
+    // Spec 454: gravitational debt census for STATS (panel: `gravdebt`).
+    let (gravgen_count, grav_total_debt, grav_releases, grav_catastrophic) =
+        scale::layer1::gravitational_debt::grav_debt_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={}",
         tick,
         scenario,
         pops,
@@ -4313,7 +4317,11 @@ fn print_stats(world: &mut World) {
         toll_unpaid,
         nanoforge_count,
         goo_count,
-        max_breach_risk
+        max_breach_risk,
+        gravgen_count,
+        grav_total_debt,
+        grav_releases,
+        grav_catastrophic
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15012,6 +15020,145 @@ fn handle_deorbit_command(world: &mut World, parts: &[&str]) {
 /// Debug: build tether arrays (Spec 277). `tether [n]` — construct n tether
 /// arrays on free tiles near the colony center (grants Electromagnetism and
 /// the metal to build them, like the other debug build commands).
+
+/// Spec 454: gravitational debt debug surface.
+/// `gravdebt` lists generators and outstanding debt, `gravdebt place`
+/// builds one near the colony center, `gravdebt poweroff` cuts power to
+/// all generators (their debt releases on the next tick).
+fn handle_gravdebt_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::core::map::GridPosition;
+    use scale::layer1::gravitational_debt::{AntiGravGenerator, GravitationalDebt, Powered};
+
+    match parts.get(1).copied() {
+        Some("place") => {
+            {
+                // Debug placement stands in for a colony that researched
+                // Electromagnetism (mirrors the `tether` command pattern).
+                use scale::layer1::tech::{Tech, TechState};
+                let mut tech = world.resource_mut::<TechState>();
+                tech.total_capacity = tech.total_capacity.max(200.0);
+                if !tech.is_unlocked(Tech::Electromagnetism) {
+                    tech.unlock(Tech::Electromagnetism);
+                }
+            }
+            {
+                let mut resources = world.resource_mut::<ColonyResources>();
+                resources.metal = resources.metal.max(500.0);
+                resources.stone = resources.stone.max(200.0);
+            }
+            let mut placed = 0usize;
+            let mut placed_at: Option<(i32, i32)> = None;
+            'scan: for y in 18..=30 {
+                for x in 28..=52 {
+                    if placed >= 1 {
+                        break 'scan;
+                    }
+                    if try_place_building(world, x, y, BuildingType::AntiGravGenerator) {
+                        placed += 1;
+                        placed_at = Some((x, y));
+                    }
+                }
+            }
+            // Wire it to the grid with a debug power tap: a bare
+            // PowerSource on an adjacent tile (the grid BFS connects
+            // neighbouring power tiles), so the generator's
+            // PowerConsumer activates on the next tick. A placed solar
+            // panel would need MetalWorking, which a fresh colony
+            // has not researched — this is a debug seam, not a building.
+            if let Some((px, py)) = placed_at {
+                use scale::layer1::energy::PowerSource;
+                world.spawn((
+                    PowerSource {
+                        output: 50.0,
+                        active: true,
+                    },
+                    GridPosition { x: px - 1, y: py },
+                ));
+            }
+            print_dashboard_panel(
+                "GRAVITATIONAL DEBT",
+                &format!(
+                    "Placed {placed} anti-grav generator near the colony center. Once powered it accumulates debt — watch `gravdebt` in STATS."
+                ),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("poweroff") => {
+            let mut count = 0usize;
+            let mut query = world.query::<&mut Powered>();
+            for mut powered in query.iter_mut(world) {
+                powered.is_powered = false;
+                count += 1;
+            }
+            let mut query2 = world.query::<&mut scale::layer1::energy::PowerConsumer>();
+            for mut consumer in query2.iter_mut(world) {
+                consumer.active = false;
+            }
+            // The grid would reactivate the consumer on the next tick
+            // (and the sync system would follow it), so run the release
+            // + damage systems once, now, while power is cut — that is
+            // the snap-back the command exists to demonstrate.
+            {
+                use bevy_ecs::system::RunSystemOnce;
+                use scale::layer1::gravitational_debt::{
+                    debt_release_damage_system, gravitational_debt_release_system,
+                    GravDebtTracker,
+                };
+                world.init_resource::<bevy_ecs::event::Events<
+                    scale::layer1::gravitational_debt::DebtReleaseEvent,
+                >>();
+                world.init_resource::<bevy_ecs::event::Events<
+                    scale::layer1::environment::volatile::ExplosionEvent,
+                >>();
+                world.init_resource::<bevy_ecs::event::Events<
+                    scale::layer1::chronicle::AddChronicleEvent,
+                >>();
+                world.init_resource::<GravDebtTracker>();
+                let _ = world.run_system_once(gravitational_debt_release_system);
+                let _ = world.run_system_once(debt_release_damage_system);
+            }
+            print_dashboard_panel(
+                "GRAVITATIONAL DEBT",
+                &format!(
+                    "Cut power to {count} anti-grav generator(s). Outstanding debt has snapped back and been released."
+                ),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        _ => {
+            let mut lines = String::new();
+            let mut query = world.query::<(
+                bevy_ecs::entity::Entity,
+                &AntiGravGenerator,
+                &GravitationalDebt,
+                Option<&Powered>,
+                Option<&GridPosition>,
+            )>();
+            let mut count = 0usize;
+            for (entity, gen, debt, powered, pos) in query.iter(world) {
+                count += 1;
+                let (x, y) = pos.map_or((0, 0), |p| (p.x, p.y));
+                let on = powered.map_or(false, |p| p.is_powered);
+                lines.push_str(&format!(
+                    "Generator {:?} at ({x}, {y}): powered={} debt={:.1}/{:.1}\n",
+                    entity, on, debt.accumulated_debt, gen.max_safe_debt
+                ));
+            }
+            if count == 0 {
+                lines.push_str("No anti-grav generators. Build one: `gravdebt place`.\n");
+            }
+            print_dashboard_panel(
+                "GRAVITATIONAL DEBT",
+                lines.trim_end(),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
 /// Spec 453: nanoforge debug surface.
 /// `nanoforge` lists forges, `nanoforge place` builds one near the colony
 /// center, `nanoforge maintain` resets breach risk on all forges,

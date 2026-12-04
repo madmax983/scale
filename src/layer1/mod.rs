@@ -462,6 +462,9 @@ pub use infrastructure::*;
 /// Nanite Fabrication system (Spec 453).
 pub mod nanite_fabrication;
 pub use nanite_fabrication::*;
+/// Gravitational Debt system (Spec 454).
+pub mod gravitational_debt;
+pub use gravitational_debt::*;
 /// Exodus mechanisms for pops leaving
 pub mod exodus;
 pub use exodus::*;

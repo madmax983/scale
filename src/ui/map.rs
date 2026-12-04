@@ -852,6 +852,7 @@ pub const fn get_building_char(building: BuildingType) -> &'static str {
         BuildingType::GrandDome => "\u{25CE}",
         BuildingType::QuantumPad => "Q",
         BuildingType::WaterPump => "w",
+        BuildingType::AntiGravGenerator => "^",
     }
 }
 
@@ -945,6 +946,7 @@ pub const fn get_building_color(building: BuildingType, material: MaterialType) 
             BuildingType::GrandDome => Color::Rgb(255, 215, 130),
             BuildingType::QuantumPad => Color::Rgb(150, 120, 255),
             BuildingType::WaterPump => Color::Rgb(60, 140, 255),
+            BuildingType::AntiGravGenerator => Color::Rgb(180, 120, 255),
         }
     }
 }

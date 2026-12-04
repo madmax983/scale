@@ -292,6 +292,20 @@ pub fn register(schedule: &mut Schedule) {
             .before(crate::layer1::energy::power_grid_system)
             .in_set(Layer1SystemSet::Economy),
     );
+    // Spec 454: gravitational debt — sync powered state from the real
+    // grid, accumulate after energy checks, then release, then damage
+    // through the explosion pipeline. Separate block (tuple arity).
+    schedule.add_systems(
+        (
+            crate::layer1::gravitational_debt::sync_antigrav_power_system,
+            crate::layer1::gravitational_debt::gravitational_debt_accumulation_system,
+            crate::layer1::gravitational_debt::gravitational_debt_release_system,
+            crate::layer1::gravitational_debt::debt_release_damage_system,
+        )
+            .chain()
+            .after(crate::layer1::energy::power_grid_system)
+            .in_set(Layer1SystemSet::Economy),
+    );
     schedule.add_systems(
         (
             crate::layer1::economy::existential_audit::existential_audit_system,

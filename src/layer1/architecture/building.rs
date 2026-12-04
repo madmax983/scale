@@ -387,6 +387,8 @@ pub enum BuildingType {
     /// Water pump: safely harnesses an abyssal sea tile's water
     /// (Spec 439: The Subterranean Sea).
     WaterPump,
+    /// Anti-Grav generator: floating structures at a debt price (Spec 454).
+    AntiGravGenerator,
 }
 
 impl BuildingType {
@@ -588,7 +590,7 @@ impl BuildingType {
             Self::Nanoforge => false,
             Self::School | Self::MediaStation => false,
             Self::Mainframe | Self::CommsRelay => false,
-            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump => false,
+            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump | Self::AntiGravGenerator => false,
             Self::Archive | Self::ArchiveOfRegret => true,
         }
     }
@@ -677,7 +679,7 @@ impl BuildingType {
             Self::TrashCannon => Some(Tech::Militia),
             Self::CryoPod => Some(Tech::Medical),
             Self::AuroralCollector => Some(Tech::Electromagnetism),
-            Self::TetherArray | Self::QuantumPad => Some(Tech::Electromagnetism),
+            Self::TetherArray | Self::QuantumPad | Self::AntiGravGenerator => Some(Tech::Electromagnetism),
             Self::CoreDrill => Some(Tech::Terraforming),
             Self::HarpoonLauncher => Some(Tech::Astronomy),
             Self::AtmosphericProcessor => Some(Tech::Terraforming),
@@ -780,6 +782,7 @@ impl BuildingType {
             Self::GrandDome => "Grand Dome",
             Self::QuantumPad => "Quantum Pad",
             Self::WaterPump => "Water Pump",
+            Self::AntiGravGenerator => "Anti-Grav Generator",
         }
     }
 
@@ -855,6 +858,7 @@ impl BuildingType {
             Self::GrandDome => '◎',
             Self::QuantumPad => 'Q',
             Self::WaterPump => 'w',
+            Self::AntiGravGenerator => '^',
         }
     }
 
@@ -1268,6 +1272,11 @@ impl BuildingType {
                 stone: 5.0,
                 ..ColonyResources::zeroed()
             },
+            Self::AntiGravGenerator => ColonyResources {
+                metal: 40.0,
+                stone: 10.0,
+                ..ColonyResources::zeroed()
+            },
         }
     }
 
@@ -1530,7 +1539,8 @@ fn configure_building_components(entity: &mut EntityWorldMut, building_type: Bui
         | BuildingType::TetherArray
         | BuildingType::HarpoonLauncher
         | BuildingType::CultShrine
-        | BuildingType::TradePad => configure_infrastructure(entity, building_type),
+        | BuildingType::TradePad
+        | BuildingType::AntiGravGenerator => configure_infrastructure(entity, building_type),
         BuildingType::Generator
         | BuildingType::SolarPanel
         | BuildingType::PowerPole
@@ -2212,6 +2222,18 @@ fn configure_infrastructure(entity: &mut EntityWorldMut, building_type: Building
         }
         BuildingType::Airlock => {
             entity.insert((DoorControl::default(), AccessControl::default()));
+        }
+        BuildingType::AntiGravGenerator => {
+            // Spec 454: debt components + real grid consumer (Powered mirrors it).
+            entity.insert((
+                crate::layer1::gravitational_debt::AntiGravGenerator::default(),
+                crate::layer1::gravitational_debt::GravitationalDebt::default(),
+                crate::layer1::gravitational_debt::Powered::default(),
+                PowerConsumer {
+                    demand: crate::layer1::gravitational_debt::ANTIGRAV_POWER_DEMAND,
+                    active: false,
+                },
+            ));
         }
         BuildingType::TetherArray => {
             // Spec 277: the marker component powers the deorbit catch.
