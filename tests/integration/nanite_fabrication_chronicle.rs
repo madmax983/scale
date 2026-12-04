@@ -3,11 +3,10 @@ use bevy_ecs::event::Events;
 use bevy_ecs::prelude::*;
 use scale::layer1::building::{Building, BuildingType};
 use scale::layer1::chronicle::{AddChronicleEvent, EventImportance};
-use scale::layer1::integration::nanite_breach_chronicle_bridge;
 use scale::layer1::items::ItemType;
 use scale::layer1::map::GridPosition;
 use scale::layer1::nanite_fabrication::{
-    nanite_fabrication_system, ContainmentBreachEvent, Nanoforge,
+    containment_breach_system, nanite_fabrication_system, ContainmentBreachEvent, Nanoforge,
 };
 use scale::layer1::resources::ColonyResources;
 
@@ -25,7 +24,7 @@ fn test_nanoforge_containment_breach_emits_chronicle() {
     // Add systems
     app.add_systems(
         bevy_app::Update,
-        (nanite_fabrication_system, nanite_breach_chronicle_bridge).chain(),
+        (nanite_fabrication_system, containment_breach_system).chain(),
     );
 
     // Setup guaranteed breach

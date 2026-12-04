@@ -601,6 +601,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "shadow" => handle_shadow_command(world, &parts),
         "tether" => handle_tether_command(world, &parts),
         "tethers" => print_tethers(world),
+        "nanoforge" => handle_nanoforge_command(world, &parts),
+        "goo" => handle_goo_command(world, &parts),
         "coredrill" => handle_coredrill_command(world, &parts),
         "coredrills" => print_coredrills(world),
         "quake" => handle_quake_command(world, &parts),
@@ -4018,8 +4020,11 @@ fn print_stats(world: &mut World) {
         // Spec 452 The Commuter Tax census for STATS (panel: `tolls`).
     let (toll_count, toll_collected, toll_unpaid) =
         scale::layer1::infrastructure::commuter_tax::commuter_stats(world);
+    // Spec 453: nanoforge / grey goo census for STATS (panel: `nanoforge`).
+    let (nanoforge_count, goo_count, max_breach_risk) =
+        scale::layer1::nanite_fabrication::nanite_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4}",
         tick,
         scenario,
         pops,
@@ -4305,7 +4310,10 @@ fn print_stats(world: &mut World) {
         tap_census.5,
         toll_count,
         toll_collected,
-        toll_unpaid
+        toll_unpaid,
+        nanoforge_count,
+        goo_count,
+        max_breach_risk
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15004,6 +15012,165 @@ fn handle_deorbit_command(world: &mut World, parts: &[&str]) {
 /// Debug: build tether arrays (Spec 277). `tether [n]` — construct n tether
 /// arrays on free tiles near the colony center (grants Electromagnetism and
 /// the metal to build them, like the other debug build commands).
+/// Spec 453: nanoforge debug surface.
+/// `nanoforge` lists forges, `nanoforge place` builds one near the colony
+/// center, `nanoforge maintain` resets breach risk on all forges,
+/// `nanoforge breach` forces a containment breach on the first forge.
+fn handle_nanoforge_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::core::map::GridPosition;
+    use scale::layer1::nanite_fabrication::Nanoforge;
+
+    match parts.get(1).copied() {
+        Some("maintain") => {
+            let mut query = world.query::<&mut Nanoforge>();
+            let mut count = 0usize;
+            for mut forge in query.iter_mut(world) {
+                forge.perform_maintenance();
+                count += 1;
+            }
+            print_dashboard_panel(
+                "NANOFORGE MAINTENANCE",
+                &format!(
+                    "Maintenance crews reseated containment on {count} nanoforge(s). Breach risk reset to baseline."
+                ),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("breach") => {
+            use bevy_ecs::event::Events;
+            use scale::layer1::nanite_fabrication::ContainmentBreachEvent;
+            let target = {
+                let mut query = world.query_filtered::<
+                    (bevy_ecs::entity::Entity, &GridPosition),
+                    bevy_ecs::query::With<Nanoforge>,
+                >();
+                query.iter(world).next().map(|(e, p)| (e, *p))
+            };
+            match target {
+                Some((entity, pos)) => {
+                    world.init_resource::<Events<ContainmentBreachEvent>>();
+                    world
+                        .resource_mut::<Events<ContainmentBreachEvent>>()
+                        .send(ContainmentBreachEvent {
+                            source_entity: entity,
+                            position: pos,
+                        });
+                    print_dashboard_panel(
+                        "CONTAINMENT BREACH",
+                        &format!(
+                            "Containment has failed at ({}, {}). Grey goo will escape on the next tick.",
+                            pos.x, pos.y
+                        ),
+                        Some(comfy_table::Color::Red),
+                        Some(comfy_table::Attribute::Bold),
+                    );
+                }
+                None => print_dashboard_panel(
+                    "NANOFORGE",
+                    "No nanoforge to breach. Build one first: `nanoforge place`.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                ),
+            }
+        }
+        Some("place") => {
+            {
+                let mut resources = world.resource_mut::<ColonyResources>();
+                resources.metal = resources.metal.max(500.0);
+                resources.fuel = resources.fuel.max(200.0);
+            }
+            let mut placed = 0usize;
+            'scan: for y in 18..=30 {
+                for x in 28..=52 {
+                    if placed >= 1 {
+                        break 'scan;
+                    }
+                    if try_place_building(world, x, y, BuildingType::Nanoforge) {
+                        placed += 1;
+                    }
+                }
+            }
+            // Give the new forge a recipe so it starts printing tools.
+            if placed > 0 {
+                let mut query = world.query::<&mut Nanoforge>();
+                for mut forge in query.iter_mut(world) {
+                    if forge.active_recipe.is_none() {
+                        forge.active_recipe =
+                            Some(scale::layer1::items::ItemType::Tool);
+                    }
+                }
+            }
+            print_dashboard_panel(
+                "NANOFORGE",
+                &format!(
+                    "Placed {placed} nanoforge near the colony center and set it to print tools. Watch `breach_risk` in STATS."
+                ),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        _ => {
+            let mut lines = String::new();
+            let mut query =
+                world.query::<(bevy_ecs::entity::Entity, &Nanoforge, Option<&GridPosition>)>();
+            let mut count = 0usize;
+            for (entity, forge, pos) in query.iter(world) {
+                count += 1;
+                let (x, y) = pos.map_or((0, 0), |p| (p.x, p.y));
+                lines.push_str(&format!(
+                    "Forge {:?} at ({x}, {y}): recipe={:?} breach_risk={:.4}\n",
+                    entity, forge.active_recipe, forge.breach_risk
+                ));
+            }
+            if count == 0 {
+                lines.push_str("No nanoforges. Build one: `nanoforge place`.\n");
+            }
+            print_dashboard_panel(
+                "NANOFORGES",
+                lines.trim_end(),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+/// Spec 453: grey goo debug surface. `goo` reports the tile count;
+/// `goo <x> <y>` seeds a goo tile at that position.
+fn handle_goo_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::core::map::GridPosition;
+    use scale::layer1::nanite_fabrication::GreyGoo;
+
+    if let (Some(xs), Some(ys)) = (parts.get(1), parts.get(2)) {
+        if let (Ok(x), Ok(y)) = (xs.parse::<i32>(), ys.parse::<i32>()) {
+            world.spawn((
+                GreyGoo {
+                    replication_progress: 0.0,
+                },
+                GridPosition { x, y },
+            ));
+            print_dashboard_panel(
+                "GREY GOO",
+                &format!("A grey goo tile seeps into being at ({x}, {y}). It will start eating adjacent matter within ~50 ticks."),
+                Some(comfy_table::Color::Red),
+                Some(comfy_table::Attribute::Bold),
+            );
+            return;
+        }
+    }
+    let count = {
+        let mut query = world.query::<&GreyGoo>();
+        query.iter(world).count()
+    };
+    print_dashboard_panel(
+        "GREY GOO",
+        &format!("{count} grey goo tile(s) active. Seed more with `goo <x> <y>`."),
+        Some(comfy_table::Color::Cyan),
+        None,
+    );
+}
+
 fn handle_tether_command(world: &mut World, parts: &[&str]) {
     use scale::layer1::disasters::deorbit::total_tether_strength;
     use scale::layer1::tech::{Tech, TechState};

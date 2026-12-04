@@ -2579,10 +2579,16 @@ fn configure_specialized_tech(entity: &mut EntityWorldMut, building_type: Buildi
 fn configure_futuristic_tech(entity: &mut EntityWorldMut, building_type: BuildingType) {
     match building_type {
         BuildingType::Nanoforge => {
-            entity.insert((crate::layer1::nanite_fabrication::Nanoforge {
-                active_recipe: None,
-                breach_risk: 0.01,
-            },));
+            // Spec 453: the forge needs its output Inventory at placement —
+            // without it fabrication has nowhere to print to and silently
+            // never runs (the Stockpile/Landfill pattern, spec 394).
+            entity.insert((
+                crate::layer1::nanite_fabrication::Nanoforge {
+                    active_recipe: None,
+                    breach_risk: crate::layer1::nanite_fabrication::BASE_BREACH_RISK,
+                },
+                Inventory::default(),
+            ));
         }
         BuildingType::CloneVat => {
             entity.insert((

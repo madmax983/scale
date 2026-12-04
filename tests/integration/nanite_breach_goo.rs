@@ -1,14 +1,17 @@
 use bevy::app::App;
-use scale::layer1::integration::nanite_breach_goo_bridge;
+use scale::layer1::chronicle::AddChronicleEvent;
 use scale::layer1::map::GridPosition;
-use scale::layer1::nanite_fabrication::{ContainmentBreachEvent, GreyGoo};
+use scale::layer1::nanite_fabrication::{
+    containment_breach_system, ContainmentBreachEvent, GreyGoo,
+};
 
 #[test]
 fn test_nanite_breach_spawns_grey_goo() {
     let mut app = App::new();
 
     app.add_event::<ContainmentBreachEvent>();
-    app.add_systems(bevy::app::Update, nanite_breach_goo_bridge);
+    app.add_event::<AddChronicleEvent>();
+    app.add_systems(bevy::app::Update, containment_breach_system);
 
     let forge_entity = app.world_mut().spawn_empty().id();
     let position = GridPosition { x: 50, y: 50 };
