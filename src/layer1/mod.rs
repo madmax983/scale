@@ -465,6 +465,9 @@ pub use nanite_fabrication::*;
 /// Gravitational Debt system (Spec 454).
 pub mod gravitational_debt;
 pub use gravitational_debt::*;
+/// Gravity-Defying Flora / Helium-Vines (Spec 456).
+pub mod helium_vine;
+pub use helium_vine::*;
 /// Exodus mechanisms for pops leaving
 pub mod exodus;
 pub use exodus::*;

@@ -79,6 +79,8 @@ pub enum FloraType {
     FireWeed,
     Ironwood,
     Lumiflora,
+    /// Buoyant vines that pull upward against gravity (Spec 456).
+    HeliumVine,
 }
 
 impl FloraType {
@@ -96,6 +98,7 @@ impl FloraType {
             Self::SilentFlora => 150,
             Self::Lumiflora => 200,
             Self::Ironwood => 200,
+            Self::HeliumVine => 250,
         }
     }
 }

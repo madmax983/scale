@@ -603,6 +603,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "tethers" => print_tethers(world),
         "nanoforge" => handle_nanoforge_command(world, &parts),
         "gravdebt" => handle_gravdebt_command(world, &parts),
+        "heliumvine" => handle_heliumvine_command(world, &parts),
+        "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
         "goo" => handle_goo_command(world, &parts),
         "coredrill" => handle_coredrill_command(world, &parts),
@@ -4031,8 +4033,11 @@ fn print_stats(world: &mut World) {
     // Spec 455: stellar forge census for STATS (panel: `stellarforge`).
     let (stellarforge_count, stellar_alloys, forge_peak_stress, forge_produced, forge_meltdowns, forge_flares) =
         scale::layer2::stellar_forge::stellar_forge_stats(world);
+    // Spec 456: helium-vine census for STATS (panel: `heliumvine`).
+    let (heliumvines, vine_lift, roofless, floating_vines, roofs_lost, vines_lost) =
+        scale::layer1::helium_vine::helium_vine_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={}",
         tick,
         scenario,
         pops,
@@ -4331,7 +4336,13 @@ fn print_stats(world: &mut World) {
         forge_peak_stress,
         forge_produced,
         forge_meltdowns,
-        forge_flares
+        forge_flares,
+        heliumvines,
+        vine_lift,
+        roofless,
+        floating_vines,
+        roofs_lost,
+        vines_lost
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15144,6 +15155,136 @@ fn handle_stellarforge_command(world: &mut World, parts: &[&str]) {
             lines.push_str(&format!("Stellar Alloys in ledger: {alloys:.1}"));
             print_dashboard_panel(
                 "STELLAR FORGES",
+                lines.trim_end(),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+fn handle_heliumvine_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::helium_vine::{
+        AccumulatedLift, AnchoredTo, FloatingAway, HasRoof, StructuralIntegrity, UpwardPull,
+        WeatherStress,
+    };
+
+    match parts.get(1).copied() {
+        Some("place") => {
+            // Anchor the vines to the first building in the colony,
+            // equipping it with a roof the vines can threaten
+            // (integrity 12.0 vs 3 vines x 5.0 lift = detachment on the
+            // next ticks unless the roof is reinforced — the demo *is*
+            // the mechanic).
+            let target = {
+                let mut query =
+                    world.query::<(bevy_ecs::entity::Entity, &scale::layer1::building::Building)>();
+                query.iter(world).next().map(|(entity, _)| entity)
+            };
+            let Some(building_entity) = target else {
+                print_dashboard_panel(
+                    "HELIUM-VINES",
+                    "No buildings in the colony to anchor vines to yet.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+                return;
+            };
+            let pos = world
+                .get::<scale::layer1::core::map::GridPosition>(building_entity)
+                .copied()
+                .unwrap_or(scale::layer1::core::map::GridPosition { x: 0, y: 0 });
+            {
+                let mut entity = world.entity_mut(building_entity);
+                if entity.get::<StructuralIntegrity>().is_none() {
+                    entity.insert(StructuralIntegrity {
+                        max_load: 100.0,
+                        current_load: 0.0,
+                        base_integrity: 12.0,
+                    });
+                }
+                if entity.get::<AccumulatedLift>().is_none() {
+                    entity.insert(AccumulatedLift::default());
+                }
+                if entity.get::<HasRoof>().is_none() {
+                    entity.insert(HasRoof(true));
+                }
+                if entity.get::<WeatherStress>().is_none() {
+                    entity.insert(WeatherStress::default());
+                }
+            }
+            let count = parts
+                .get(2)
+                .and_then(|s| s.parse::<u32>().ok())
+                .unwrap_or(3)
+                .min(20);
+            for _ in 0..count {
+                world.spawn((
+                    scale::layer1::flora::Flora {
+                        flora_type: scale::layer1::flora::FloraType::HeliumVine,
+                        ..Default::default()
+                    },
+                    UpwardPull::default(),
+                    AnchoredTo {
+                        target: building_entity,
+                    },
+                    pos,
+                ));
+            }
+            print_dashboard_panel(
+                "HELIUM-VINES",
+                &format!(
+                    "Anchored {count} helium-vine(s) to the building at ({}, {}). Total lift {:.1} vs roof integrity 12.0 — watch `heliumvines`/`roofless` in STATS.",
+                    pos.x,
+                    pos.y,
+                    f32::from(count as u16) * UpwardPull::default().force
+                ),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("storm") => {
+            // Debug seam: force storm weather so WeatherStress doubles
+            // and marginal roofs tear free.
+            let mut weather = world.resource_mut::<scale::layer1::nature::weather::WeatherState>();
+            weather.current_weather = scale::layer1::nature::weather::WeatherType::Storm;
+            weather.duration_remaining = weather.duration_remaining.max(500);
+            print_dashboard_panel(
+                "HELIUM-VINES",
+                "A storm rolls in. Weather stress on vine-roofed buildings doubles — marginal roofs will tear free.",
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        _ => {
+            let mut lines = String::new();
+            let mut query = world.query::<(
+                &UpwardPull,
+                Option<&AnchoredTo>,
+                Option<&FloatingAway>,
+            )>();
+            let mut count = 0usize;
+            for (pull, anchored, floating) in query.iter(world) {
+                count += 1;
+                let state = if floating.is_some() {
+                    "floating away"
+                } else if anchored.is_some() {
+                    "anchored"
+                } else {
+                    "unanchored"
+                };
+                lines.push_str(&format!("Vine: lift={:.1} ({state})\n", pull.force));
+            }
+            if count == 0 {
+                lines.push_str("No helium-vines. Grow some: `heliumvine place [n]`.\n");
+            }
+            let (vines, lift, roofless, floating, roofs_lost, vines_lost) =
+                scale::layer1::helium_vine::helium_vine_stats(world);
+            lines.push_str(&format!(
+                "Anchored vines={vines} total_lift={lift:.1} roofless={roofless} floating={floating} roofs_lost={roofs_lost} vines_lost={vines_lost}"
+            ));
+            print_dashboard_panel(
+                "HELIUM-VINES",
                 lines.trim_end(),
                 Some(comfy_table::Color::Cyan),
                 None,

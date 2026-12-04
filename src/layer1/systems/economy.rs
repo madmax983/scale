@@ -306,6 +306,20 @@ pub fn register(schedule: &mut Schedule) {
             .after(crate::layer1::energy::power_grid_system)
             .in_set(Layer1SystemSet::Economy),
     );
+    // Spec 456: helium-vines — weather stress, then lift accumulation,
+    // then roof detachment + chronicle bridge, then float-away.
+    // Separate block (tuple arity).
+    schedule.add_systems(
+        (
+            crate::layer1::helium_vine::apply_weather_stress_system,
+            crate::layer1::helium_vine::calculate_upward_pull_system,
+            crate::layer1::helium_vine::roof_detachment_system,
+            crate::layer1::helium_vine::roof_detached_chronicle_system,
+            crate::layer1::helium_vine::float_away_system,
+        )
+            .chain()
+            .in_set(Layer1SystemSet::Economy),
+    );
     // Spec 455: stellar forge — production, thermal stress, then flare
     // damage through the explosion pipeline. Separate block (tuple arity).
     schedule.add_systems(

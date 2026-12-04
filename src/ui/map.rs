@@ -1146,6 +1146,7 @@ pub const fn get_flora_char(flora: FloraType) -> &'static str {
         FloraType::FireWeed => "w",
         FloraType::Ironwood => "T",
         FloraType::Lumiflora => "❀",
+        FloraType::HeliumVine => "^",
     }
 }
 
@@ -1159,6 +1160,7 @@ pub const fn get_flora_color(flora: FloraType) -> Color {
         FloraType::FireWeed => Color::Rgb(255, 100, 0), // Orange-red
         FloraType::Ironwood => Color::Rgb(100, 100, 100), // Grey
         FloraType::Lumiflora => Color::Rgb(255, 182, 193), // Light Pink
+        FloraType::HeliumVine => Color::Rgb(135, 206, 235), // Sky Blue
     }
 }
 
