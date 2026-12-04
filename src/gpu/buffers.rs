@@ -361,6 +361,7 @@ fn extract_resource_items(
             ResourceType::AncientTech => resources.ancient_tech < resources.max_ancient_tech,
             ResourceType::CoreGem => resources.core_gems < resources.max_core_gems,
             ResourceType::RareGas => resources.rare_gases < resources.max_rare_gases,
+            ResourceType::StellarAlloy => resources.stellar_alloys < resources.max_stellar_alloys,
         };
 
         entities.push(entity);

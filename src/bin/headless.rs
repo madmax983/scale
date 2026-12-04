@@ -603,6 +603,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "tethers" => print_tethers(world),
         "nanoforge" => handle_nanoforge_command(world, &parts),
         "gravdebt" => handle_gravdebt_command(world, &parts),
+        "stellarforge" => handle_stellarforge_command(world, &parts),
         "goo" => handle_goo_command(world, &parts),
         "coredrill" => handle_coredrill_command(world, &parts),
         "coredrills" => print_coredrills(world),
@@ -4027,8 +4028,11 @@ fn print_stats(world: &mut World) {
     // Spec 454: gravitational debt census for STATS (panel: `gravdebt`).
     let (gravgen_count, grav_total_debt, grav_releases, grav_catastrophic) =
         scale::layer1::gravitational_debt::grav_debt_stats(world);
+    // Spec 455: stellar forge census for STATS (panel: `stellarforge`).
+    let (stellarforge_count, stellar_alloys, forge_peak_stress, forge_produced, forge_meltdowns, forge_flares) =
+        scale::layer2::stellar_forge::stellar_forge_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={}",
         tick,
         scenario,
         pops,
@@ -4321,7 +4325,13 @@ fn print_stats(world: &mut World) {
         gravgen_count,
         grav_total_debt,
         grav_releases,
-        grav_catastrophic
+        grav_catastrophic,
+        stellarforge_count,
+        stellar_alloys,
+        forge_peak_stress,
+        forge_produced,
+        forge_meltdowns,
+        forge_flares
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15025,6 +15035,123 @@ fn handle_deorbit_command(world: &mut World, parts: &[&str]) {
 /// `gravdebt` lists generators and outstanding debt, `gravdebt place`
 /// builds one near the colony center, `gravdebt poweroff` cuts power to
 /// all generators (their debt releases on the next tick).
+
+/// Spec 455: stellar forge debug surface.
+/// `stellarforge` lists forges, `stellarforge place` kindles one in
+/// close orbit (anchored over the colony center, with starter metal +
+/// coolant shipped from Layer 1), `stellarforge coolant <n>` ships n
+/// coolant up from the surface, `stellarforge dry` drains the colony
+/// coolant ledger, `stellarforge stress` drives stress to the brink.
+fn handle_stellarforge_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::core::map::GridPosition;
+    use scale::layer2::stellar_forge::{StellarForge, ThermalStress};
+
+    match parts.get(1).copied() {
+        Some("place") => {
+            {
+                let mut resources = world.resource_mut::<ColonyResources>();
+                resources.metal = resources.metal.max(500.0);
+                resources.max_metal = resources.max_metal.max(1000.0);
+                resources.water = resources.water.max(100.0);
+                resources.max_water = resources.max_water.max(1000.0);
+                resources.max_stellar_alloys = resources.max_stellar_alloys.max(1000.0);
+            }
+            world.spawn((
+                StellarForge::default(),
+                ThermalStress::default(),
+                GridPosition { x: 40, y: 25 },
+                scale::layer2::station::Station {
+                    station_type: scale::layer2::fleet::StationType::StellarForge,
+                },
+            ));
+            world.init_resource::<bevy_ecs::event::Events<
+                scale::layer1::chronicle::AddChronicleEvent,
+            >>();
+            world
+                .resource_mut::<bevy_ecs::event::Events<scale::layer1::chronicle::AddChronicleEvent>>()
+                .send(scale::layer1::chronicle::AddChronicleEvent {
+                    text: format!(
+                        "{} above the colony. It will drink coolant every tick — starve it and it melts.",
+                        scale::layer2::stellar_forge::FORGE_ONLINE_TEXT
+                    ),
+                    importance: scale::layer1::chronicle::EventImportance::Major,
+                });
+            print_dashboard_panel(
+                "STELLAR FORGE",
+                "A Stellar Forge kindles in close orbit over (40, 25), stocked with metal and coolant shipped from Layer 1. Watch `stellarforges` / `stellar_alloys` / `forge_stress` in STATS.",
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("coolant") => {
+            let n: f32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(50.0);
+            {
+                let mut resources = world.resource_mut::<ColonyResources>();
+                resources.max_water = resources.max_water.max(1000.0);
+                resources.water = (resources.water + n).min(resources.max_water);
+            }
+            print_dashboard_panel(
+                "STELLAR FORGE COOLANT",
+                &format!("Shipped {n:.0} coolant up from Layer 1 to the forge."),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+        Some("dry") => {
+            world.resource_mut::<ColonyResources>().water = 0.0;
+            print_dashboard_panel(
+                "STELLAR FORGE COOLANT",
+                "Coolant ledger drained. The forge will gain thermal stress every tick until it melts down.",
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("stress") => {
+            let mut query = world.query::<&mut ThermalStress>();
+            let mut count = 0usize;
+            for mut stress in query.iter_mut(world) {
+                stress.current_stress = stress.max_stress - 5.0;
+                count += 1;
+            }
+            print_dashboard_panel(
+                "STELLAR FORGE",
+                &format!("Drove {count} forge(s) to the brink of meltdown (stress = max - 5). Dry it out and tick to vent a flare."),
+                Some(comfy_table::Color::Red),
+                Some(comfy_table::Attribute::Bold),
+            );
+        }
+        _ => {
+            let mut lines = String::new();
+            let mut query = world.query::<(
+                bevy_ecs::entity::Entity,
+                &StellarForge,
+                &ThermalStress,
+                Option<&GridPosition>,
+            )>();
+            let mut count = 0usize;
+            for (entity, forge, stress, pos) in query.iter(world) {
+                count += 1;
+                let (x, y) = pos.map_or((0, 0), |p| (p.x, p.y));
+                lines.push_str(&format!(
+                    "Forge {:?} anchored over ({x}, {y}): active={} stress={:.1}/{:.1}\n",
+                    entity, forge.active, stress.current_stress, stress.max_stress
+                ));
+            }
+            if count == 0 {
+                lines.push_str("No stellar forges. Build one: `stellarforge place`.\n");
+            }
+            let alloys = world.resource::<ColonyResources>().stellar_alloys;
+            lines.push_str(&format!("Stellar Alloys in ledger: {alloys:.1}"));
+            print_dashboard_panel(
+                "STELLAR FORGES",
+                lines.trim_end(),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
 fn handle_gravdebt_command(world: &mut World, parts: &[&str]) {
     use scale::layer1::core::map::GridPosition;
     use scale::layer1::gravitational_debt::{AntiGravGenerator, GravitationalDebt, Powered};

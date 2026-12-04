@@ -97,6 +97,10 @@ pub enum ResourceType {
     /// tethers (Spec 438); deliberately untradeable and unusable as
     /// a building cost (the Organs/DarkMote/CoreGem pattern).
     RareGas,
+    /// Rare alloys smelted with starlight by an orbital Stellar Forge
+    /// (Spec 455); deliberately untradeable and unusable as a
+    /// building cost (the Organs/DarkMote/CoreGem/RareGas pattern).
+    StellarAlloy,
 }
 
 /// Event emitted when a resource is mined.
@@ -283,8 +287,12 @@ pub struct ColonyResources {
     pub max_core_gems: f32,
     /// Rare gases harvested from the upper atmosphere (Spec 438).
     pub rare_gases: f32,
+    /// Total stellar alloys available (Spec 455).
+    pub stellar_alloys: f32,
     /// Maximum rare-gas storage capacity.
     pub max_rare_gases: f32,
+    /// Maximum stellar alloys capacity (Spec 455).
+    pub max_stellar_alloys: f32,
     /// Maximum dark mote storage capacity.
     pub max_dark_motes: f32,
     /// Maximum ancient tech storage capacity.
@@ -369,6 +377,8 @@ impl Default for ColonyResources {
             max_core_gems: 50.0,
             rare_gases: 0.0,
             max_rare_gases: 50.0,
+            stellar_alloys: 0.0,
+            max_stellar_alloys: 50.0,
             eva_suits: 0.0,
             max_eva_suits: 50.0,
         }
@@ -445,6 +455,8 @@ impl Mul<f32> for ColonyResources {
             core_gems: (self.core_gems * rhs).ceil(),
             max_core_gems: self.max_core_gems,
             rare_gases: (self.rare_gases * rhs).ceil(),
+            stellar_alloys: (self.stellar_alloys * rhs).ceil(),
+            max_stellar_alloys: self.max_stellar_alloys,
             max_rare_gases: self.max_rare_gases,
             eva_suits: (self.eva_suits * rhs).ceil(),
             max_eva_suits: self.max_eva_suits,
@@ -525,6 +537,8 @@ impl ColonyResources {
             max_core_gems: 0.0,
             rare_gases: 0.0,
             max_rare_gases: 0.0,
+            stellar_alloys: 0.0,
+            max_stellar_alloys: 0.0,
             eva_suits: 0.0,
             max_eva_suits: 0.0,
         }
@@ -708,6 +722,14 @@ impl ColonyResources {
     pub fn add_rare_gases(&mut self, amount: f32) {
         if amount.is_finite() {
             self.rare_gases = (self.rare_gases + amount).clamp(0.0, self.max_rare_gases);
+        }
+    }
+
+    /// Adds stellar alloys, clamping to the maximum capacity (Spec 455).
+    pub fn add_stellar_alloys(&mut self, amount: f32) {
+        if amount.is_finite() {
+            self.stellar_alloys =
+                (self.stellar_alloys + amount).clamp(0.0, self.max_stellar_alloys);
         }
     }
 
@@ -956,6 +978,9 @@ impl ColonyResources {
             ResourceType::RareGas => {
                 self.rare_gases = (self.rare_gases - amount).max(0.0);
             }
+            ResourceType::StellarAlloy => {
+                self.stellar_alloys = (self.stellar_alloys - amount).max(0.0);
+            }
         }
     }
 
@@ -988,6 +1013,7 @@ impl ColonyResources {
             ResourceType::AncientTech => self.max_ancient_tech,
             ResourceType::CoreGem => self.max_core_gems,
             ResourceType::RareGas => self.max_rare_gases,
+            ResourceType::StellarAlloy => self.max_stellar_alloys,
         }
     }
 
@@ -1018,6 +1044,7 @@ impl ColonyResources {
             ResourceType::AncientTech => self.ancient_tech,
             ResourceType::CoreGem => self.core_gems,
             ResourceType::RareGas => self.rare_gases,
+            ResourceType::StellarAlloy => self.stellar_alloys,
         }
     }
 
@@ -1070,6 +1097,7 @@ impl ColonyResources {
             ResourceType::AncientTech => self.ancient_tech < self.max_ancient_tech,
             ResourceType::CoreGem => self.core_gems < self.max_core_gems,
             ResourceType::RareGas => self.rare_gases < self.max_rare_gases,
+            ResourceType::StellarAlloy => self.stellar_alloys < self.max_stellar_alloys,
         }
     }
 
@@ -1109,6 +1137,7 @@ impl ColonyResources {
             ResourceType::AncientTech => self.add_ancient_tech(amount),
             ResourceType::CoreGem => self.add_core_gems(amount),
             ResourceType::RareGas => self.add_rare_gases(amount),
+            ResourceType::StellarAlloy => self.add_stellar_alloys(amount),
         }
     }
 

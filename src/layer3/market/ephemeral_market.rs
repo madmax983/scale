@@ -121,7 +121,8 @@ pub fn fulfill_market_trade_system(
                     | ResourceType::DarkMote
                     | ResourceType::AncientTech
                     | ResourceType::CoreGem
-                    | ResourceType::RareGas => false,
+                    | ResourceType::RareGas
+                    | ResourceType::StellarAlloy => false,
                 };
 
                 if has_enough {
@@ -150,6 +151,7 @@ pub fn fulfill_market_trade_system(
                         | ResourceType::AncientTech
                         | ResourceType::CoreGem
                         | ResourceType::RareGas
+                        | ResourceType::StellarAlloy
                         | ResourceType::Organs => {}
                     }
 
@@ -178,7 +180,8 @@ pub fn fulfill_market_trade_system(
                         | ResourceType::DarkMote
                         | ResourceType::AncientTech
                         | ResourceType::CoreGem
-                        | ResourceType::RareGas => {}
+                        | ResourceType::RareGas
+                        | ResourceType::StellarAlloy => {}
                     }
                 } else {
                     failed_events.send(MarketTradeFailedEvent {

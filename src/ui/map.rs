@@ -1019,6 +1019,7 @@ pub const fn get_resource_char(resource: ResourceType) -> &'static str {
         ResourceType::AncientTech => "A",
         ResourceType::CoreGem => "G",
         ResourceType::RareGas => "g",
+        ResourceType::StellarAlloy => "S",
     }
 }
 
@@ -1058,6 +1059,7 @@ pub const fn get_resource_color(resource: ResourceType) -> Color {
         ResourceType::AncientTech => Color::Rgb(212, 175, 55),      // Antique gold
         ResourceType::CoreGem => Color::Rgb(185, 242, 255), // Ice-blue gem
         ResourceType::RareGas => Color::Rgb(176, 224, 196), // Pale green gas
+        ResourceType::StellarAlloy => Color::Rgb(255, 180, 84), // Starlight amber
     }
 }
 

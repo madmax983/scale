@@ -453,6 +453,10 @@ fn default_max_core_gems() -> f32 {
 }
 
 /// Default rare-gas cap for saves written before Spec 438.
+fn default_max_stellar_alloys() -> f32 {
+    50.0
+}
+
 fn default_max_rare_gases() -> f32 {
     50.0
 }
@@ -538,6 +542,12 @@ pub struct ColonyResourcesSave {
     /// Spec 438: rare-gas storage cap.
     #[serde(default = "default_max_rare_gases")]
     pub max_rare_gases: f32,
+    /// Spec 455: stellar alloys from the orbital Stellar Forge.
+    #[serde(default)]
+    pub stellar_alloys: f32,
+    /// Spec 455: stellar-alloy storage cap.
+    #[serde(default = "default_max_stellar_alloys")]
+    pub max_stellar_alloys: f32,
     /// Spec 1384: colony EVA suit pool.
     pub eva_suits: f32,
     /// Spec 1384: colony EVA suit pool cap.
@@ -612,6 +622,8 @@ impl From<&ColonyResources> for ColonyResourcesSave {
             max_core_gems: r.max_core_gems,
             rare_gases: r.rare_gases,
             max_rare_gases: r.max_rare_gases,
+            stellar_alloys: r.stellar_alloys,
+            max_stellar_alloys: r.max_stellar_alloys,
             eva_suits: r.eva_suits,
             max_eva_suits: r.max_eva_suits,
         }
@@ -686,6 +698,8 @@ impl From<&ColonyResourcesSave> for ColonyResources {
             max_core_gems: s.max_core_gems,
             rare_gases: s.rare_gases,
             max_rare_gases: s.max_rare_gases,
+            stellar_alloys: s.stellar_alloys,
+            max_stellar_alloys: s.max_stellar_alloys,
             eva_suits: s.eva_suits,
             max_eva_suits: s.max_eva_suits,
         }

@@ -306,6 +306,17 @@ pub fn register(schedule: &mut Schedule) {
             .after(crate::layer1::energy::power_grid_system)
             .in_set(Layer1SystemSet::Economy),
     );
+    // Spec 455: stellar forge — production, thermal stress, then flare
+    // damage through the explosion pipeline. Separate block (tuple arity).
+    schedule.add_systems(
+        (
+            crate::layer2::stellar_forge::stellar_forge_production_system,
+            crate::layer2::stellar_forge::thermal_stress_management_system,
+            crate::layer2::stellar_forge::solar_flare_damage_system,
+        )
+            .chain()
+            .in_set(Layer1SystemSet::Economy),
+    );
     schedule.add_systems(
         (
             crate::layer1::economy::existential_audit::existential_audit_system,

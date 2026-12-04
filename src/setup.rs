@@ -623,6 +623,8 @@ pub fn setup_world_with_config(#[allow(unused_variables)] config: SetupConfig) -
     world.init_resource::<crate::layer1::tech::event_horizon_tap::TapLedger>();
     world.init_resource::<Events<crate::layer1::gravitational_debt::DebtReleaseEvent>>();
     world.init_resource::<crate::layer1::gravitational_debt::GravDebtTracker>();
+    world.init_resource::<Events<crate::layer2::stellar_forge::SolarFlareEvent>>();
+    world.init_resource::<crate::layer2::stellar_forge::StellarForgeTracker>();
     world.init_resource::<Events<crate::layer1::genetics::crop_modification::CropMutationEvent>>();
     world.init_resource::<Events<crate::layer1::tech::neural_leech::NeuralHubDeathEvent>>();
     world.init_resource::<Events<crate::layer1::economy::inflation::MarketCrashEvent>>();

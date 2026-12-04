@@ -105,6 +105,8 @@ pub mod orbital_mirrors;
 pub use orbital_mirrors::*;
 /// Atmospheric harvesting tethers (Spec 438).
 pub mod atmospheric_tethers;
+/// Stellar Forge: close-orbit smelting, thermal stress, solar flares (Spec 455).
+pub mod stellar_forge;
 /// Solar sail catapults (Spec 440).
 pub mod solar_catapult;
 pub mod culture;

@@ -223,6 +223,7 @@ pub const fn resource_label(r: ResourceType) -> &'static str {
         ResourceType::AncientTech => "Ancient Tech",
         ResourceType::CoreGem => "Core Gems",
         ResourceType::RareGas => "Rare Gases",
+        ResourceType::StellarAlloy => "Stellar Alloys",
     }
 }
 

@@ -393,6 +393,8 @@ pub enum StationType {
     Hydroponics,
     /// A massive structure for constructing large ships in orbit.
     OrbitalDrydock,
+    /// A close-orbit forge that smelts Stellar Alloys with starlight (Spec 455).
+    StellarForge,
 }
 impl StationType {
     /// Returns the resource cost to build this station.
@@ -409,6 +411,9 @@ impl StationType {
             Self::OrbitalDrydock => {
                 vec![(ResourceType::Metal, 1000.0), (ResourceType::Fuel, 500.0)]
             }
+            Self::StellarForge => {
+                vec![(ResourceType::Metal, 300.0), (ResourceType::Fuel, 100.0)]
+            }
         }
     }
 
@@ -424,6 +429,7 @@ impl StationType {
             Self::Derelict => "Derelict Station",
             Self::Hydroponics => "Hydroponics Bay",
             Self::OrbitalDrydock => "Orbital Drydock",
+            Self::StellarForge => "Stellar Forge",
         }
     }
 
@@ -439,6 +445,7 @@ impl StationType {
             Self::Derelict => 'D',
             Self::Hydroponics => 'H',
             Self::OrbitalDrydock => 'U',
+            Self::StellarForge => 'F',
         }
     }
 }
