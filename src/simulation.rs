@@ -940,6 +940,12 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::monumental_ego::ActiveVanityEdicts>();
     world.init_resource::<crate::layer1::monumental_ego::MonumentalEgoState>();
     world.init_resource::<Events<crate::layer1::monumental_ego::EdictRefusedEvent>>();
+    // Spec 459 Ghost Frequencies: ledger, seeded RNG, and both event
+    // buses (first-tick pattern).
+    world.init_resource::<crate::layer1::ghost_frequencies::GhostState>();
+    world.init_resource::<crate::layer1::ghost_frequencies::GhostRng>();
+    world.init_resource::<Events<crate::layer1::ghost_frequencies::QuantumBroadcastEvent>>();
+    world.init_resource::<Events<crate::layer1::ghost_frequencies::DisasterWarningEvent>>();
     // Spec 445 The Heirloom Virus: trigger + ledger/reveal state, and
     // the breeding event bus (first-tick pattern — the inheritance
     // system reads it from tick one).

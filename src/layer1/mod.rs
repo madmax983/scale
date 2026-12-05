@@ -471,6 +471,12 @@ pub use helium_vine::*;
 /// The Monumental Ego (Spec 458).
 pub mod monumental_ego;
 pub use monumental_ego::*;
+/// Ghost Frequencies (Spec 459).
+pub mod ghost_frequencies;
+pub use ghost_frequencies::{
+    ghost_stats, BroadcastType, DisasterWarningEvent, GhostRng, GhostState,
+    PendingGhostDisaster, Powered as GhostPowered, QuantumBroadcastEvent, QuantumCommArray,
+};
 /// Exodus mechanisms for pops leaving
 pub mod exodus;
 pub use exodus::*;

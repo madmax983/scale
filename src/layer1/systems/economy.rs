@@ -337,6 +337,21 @@ pub fn register(schedule: &mut Schedule) {
             .chain()
             .in_set(Layer1SystemSet::Economy),
     );
+    // Spec 459: ghost frequencies — sync power from the real grid,
+    // receive broadcasts, handle them (warnings/blueprints), then run
+    // the pending-disaster countdown toward the real raid pipeline.
+    // Separate block (tuple arity).
+    schedule.add_systems(
+        (
+            crate::layer1::ghost_frequencies::sync_quantum_power_system,
+            crate::layer1::ghost_frequencies::process_quantum_array_system,
+            crate::layer1::ghost_frequencies::handle_quantum_broadcast_system,
+            crate::layer1::ghost_frequencies::ghost_disaster_countdown_system,
+        )
+            .chain()
+            .after(crate::layer1::energy::power_grid_system)
+            .in_set(Layer1SystemSet::Economy),
+    );
     // Spec 455: stellar forge — production, thermal stress, then flare
     // damage through the explosion pipeline. Separate block (tuple arity).
     schedule.add_systems(

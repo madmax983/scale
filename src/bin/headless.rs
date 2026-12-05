@@ -605,6 +605,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "gravdebt" => handle_gravdebt_command(world, &parts),
         "heliumvine" => handle_heliumvine_command(world, &parts),
         "monument" => handle_monument_command(world, &parts),
+        "ghost" => handle_ghost_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
@@ -4044,8 +4045,11 @@ fn print_stats(world: &mut World) {
     // Spec 458: monumental-ego census for STATS (panel: `monument`).
     let (megalomania, vanity_edict, civilwar, vanity, vanity_done, vanity_boost, vanity_shadowed) =
         scale::layer1::monumental_ego::monumental_ego_stats(world);
+    // Spec 459: ghost-frequency census for STATS (panel: `ghost`).
+    let (ghost_arrays, ghost_broadcasts, ghost_warnings, ghost_false, ghost_techs, ghost_divergence) =
+        scale::layer1::ghost_frequencies::ghost_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2}",
         tick,
         scenario,
         pops,
@@ -4361,7 +4365,13 @@ fn print_stats(world: &mut World) {
         vanity,
         vanity_done,
         vanity_boost,
-        vanity_shadowed
+        vanity_shadowed,
+        ghost_arrays,
+        ghost_broadcasts,
+        ghost_warnings,
+        ghost_false,
+        ghost_techs,
+        ghost_divergence
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15518,6 +15528,119 @@ fn handle_heliumvine_command(world: &mut World, parts: &[&str]) {
             print_dashboard_panel(
                 "HELIUM-VINES",
                 lines.trim_end(),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+
+/// Spec 459 Ghost Frequencies: `ghost` panel, `ghost place` (debug
+/// placement + power tap, mirroring `gravdebt place`), and broadcast
+/// injection seams `ghost warn [divergence]` / `ghost tech [divergence]`.
+fn handle_ghost_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::ghost_frequencies::{
+        BroadcastType, QuantumBroadcastEvent,
+    };
+    match parts.get(1).copied() {
+        Some("place") => {
+            {
+                use scale::layer1::tech::{Tech, TechState};
+                let mut tech = world.resource_mut::<TechState>();
+                tech.total_capacity = tech.total_capacity.max(200.0);
+                if !tech.is_unlocked(Tech::Electromagnetism) {
+                    tech.unlock(Tech::Electromagnetism);
+                }
+            }
+            {
+                let mut resources = world.resource_mut::<ColonyResources>();
+                resources.metal = resources.metal.max(500.0);
+                resources.stone = resources.stone.max(200.0);
+            }
+            let mut placed_at: Option<(i32, i32)> = None;
+            'scan: for y in 18..=30 {
+                for x in 28..=52 {
+                    if scale::layer1::building::try_place_building(
+                        world,
+                        x,
+                        y,
+                        BuildingType::QuantumCommArray,
+                    ) {
+                        placed_at = Some((x, y));
+                        break 'scan;
+                    }
+                }
+            }
+            if let Some((px, py)) = placed_at {
+                use scale::layer1::core::map::GridPosition;
+                use scale::layer1::energy::PowerSource;
+                world.spawn((
+                    PowerSource { output: 50.0, active: true },
+                    GridPosition { x: px - 1, y: py },
+                ));
+            }
+            print_dashboard_panel(
+                "GHOST FREQUENCIES",
+                &format!(
+                    "Placed {} Quantum Comm Array. Broadcasts arrive every {} ticks while powered — watch `ghost_*` in STATS.",
+                    if placed_at.is_some() { 1 } else { 0 },
+                    scale::layer1::ghost_frequencies::DEFAULT_BROADCAST_INTERVAL
+                ),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("warn") | Some("tech") => {
+            let divergence: f32 = parts
+                .get(2)
+                .and_then(|s| s.parse::<f32>().ok())
+                .unwrap_or(0.8)
+                .clamp(0.0, 1.0);
+            let is_warn = parts.get(1).copied() == Some("warn");
+            world.init_resource::<bevy_ecs::event::Events<QuantumBroadcastEvent>>();
+            world
+                .resource_mut::<bevy_ecs::event::Events<QuantumBroadcastEvent>>()
+                .send(QuantumBroadcastEvent {
+                    broadcast_type: if is_warn {
+                        BroadcastType::DisasterWarning
+                    } else {
+                        BroadcastType::TechBlueprint
+                    },
+                    divergence_level: divergence,
+                    tech: if is_warn { None } else { Some(scale::layer1::tech::Tech::Masonry) },
+                });
+            print_dashboard_panel(
+                "GHOST FREQUENCIES",
+                &format!(
+                    "Injected a {} broadcast at divergence {divergence:.2} (threshold {:.2}). It resolves on the next ticks.",
+                    if is_warn { "disaster-warning" } else { "tech-blueprint" },
+                    scale::layer1::ghost_frequencies::DIVERGENCE_THRESHOLD
+                ),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        _ => {
+            let (arrays, broadcasts, warnings, false_alarms, techs, divergence) =
+                scale::layer1::ghost_frequencies::ghost_stats(world);
+            let (pending, false_count, true_count, blueprints, failed) = world
+                .get_resource::<scale::layer1::ghost_frequencies::GhostState>()
+                .map_or((0u32, 0u64, 0u64, 0u64, 0u64), |s| {
+                    (
+                        s.pending.map_or(0, |p| p.ticks_remaining),
+                        s.false_alarms,
+                        s.true_warnings,
+                        s.blueprints_received,
+                        s.techs_failed,
+                    )
+                });
+            let _ = false_count;
+            print_dashboard_panel(
+                "GHOST FREQUENCIES",
+                &format!(
+                    "Arrays: {arrays} | Broadcasts: {broadcasts} (warnings {warnings}, blueprints {blueprints}) | False alarms: {false_alarms} | True warnings: {true_count} | Techs applied: {techs} | Techs failed: {failed} | Last divergence: {divergence:.2} | Pending disaster in: {pending} ticks\nPlace one: `ghost place` | Inject: `ghost warn [0..1]` / `ghost tech [0..1]`"
+                ),
                 Some(comfy_table::Color::Cyan),
                 None,
             );

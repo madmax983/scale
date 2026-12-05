@@ -44,6 +44,8 @@ pub fn register(schedule: &mut Schedule) {
             update_event_buffer::<crate::layer1::environment::volatile::ExplosionEvent>,
             update_event_buffer::<crate::layer1::gravitational_debt::DebtReleaseEvent>,
             update_event_buffer::<crate::layer1::helium_vine::RoofDetachedEvent>,
+            update_event_buffer::<crate::layer1::ghost_frequencies::QuantumBroadcastEvent>,
+            update_event_buffer::<crate::layer1::ghost_frequencies::DisasterWarningEvent>,
             update_event_buffer::<PossessEntityEvent>,
             update_event_buffer::<UnpossessEvent>,
             update_event_buffer::<crate::layer1::skills::XpGainEvent>,

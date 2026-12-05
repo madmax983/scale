@@ -853,6 +853,7 @@ pub const fn get_building_char(building: BuildingType) -> &'static str {
         BuildingType::QuantumPad => "Q",
         BuildingType::WaterPump => "w",
         BuildingType::AntiGravGenerator => "^",
+        BuildingType::QuantumCommArray => "q",
     }
 }
 
@@ -947,6 +948,7 @@ pub const fn get_building_color(building: BuildingType, material: MaterialType) 
             BuildingType::QuantumPad => Color::Rgb(150, 120, 255),
             BuildingType::WaterPump => Color::Rgb(60, 140, 255),
             BuildingType::AntiGravGenerator => Color::Rgb(180, 120, 255),
+            BuildingType::QuantumCommArray => Color::Rgb(140, 255, 220),
         }
     }
 }

@@ -389,6 +389,8 @@ pub enum BuildingType {
     WaterPump,
     /// Anti-Grav generator: floating structures at a debt price (Spec 454).
     AntiGravGenerator,
+    /// Quantum Comm Array: receives broadcasts from parallel colonies (Spec 459).
+    QuantumCommArray,
 }
 
 impl BuildingType {
@@ -590,7 +592,7 @@ impl BuildingType {
             Self::Nanoforge => false,
             Self::School | Self::MediaStation => false,
             Self::Mainframe | Self::CommsRelay => false,
-            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump | Self::AntiGravGenerator => false,
+            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump | Self::AntiGravGenerator | Self::QuantumCommArray => false,
             Self::Archive | Self::ArchiveOfRegret => true,
         }
     }
@@ -679,7 +681,7 @@ impl BuildingType {
             Self::TrashCannon => Some(Tech::Militia),
             Self::CryoPod => Some(Tech::Medical),
             Self::AuroralCollector => Some(Tech::Electromagnetism),
-            Self::TetherArray | Self::QuantumPad | Self::AntiGravGenerator => Some(Tech::Electromagnetism),
+            Self::TetherArray | Self::QuantumPad | Self::AntiGravGenerator | Self::QuantumCommArray => Some(Tech::Electromagnetism),
             Self::CoreDrill => Some(Tech::Terraforming),
             Self::HarpoonLauncher => Some(Tech::Astronomy),
             Self::AtmosphericProcessor => Some(Tech::Terraforming),
@@ -783,6 +785,7 @@ impl BuildingType {
             Self::QuantumPad => "Quantum Pad",
             Self::WaterPump => "Water Pump",
             Self::AntiGravGenerator => "Anti-Grav Generator",
+            Self::QuantumCommArray => "Quantum Comm Array",
         }
     }
 
@@ -859,6 +862,7 @@ impl BuildingType {
             Self::QuantumPad => 'Q',
             Self::WaterPump => 'w',
             Self::AntiGravGenerator => '^',
+            Self::QuantumCommArray => 'q',
         }
     }
 
@@ -1277,6 +1281,11 @@ impl BuildingType {
                 stone: 10.0,
                 ..ColonyResources::zeroed()
             },
+            Self::QuantumCommArray => ColonyResources {
+                metal: 40.0,
+                stone: 10.0,
+                ..ColonyResources::zeroed()
+            },
         }
     }
 
@@ -1571,6 +1580,16 @@ fn configure_building_components(entity: &mut EntityWorldMut, building_type: Bui
         // Spec 378: a Comms Relay building is a power consumer — the
         // energy grid flips `active` when it can supply the demand,
         // and Layer 2 signal coverage keys off that flag.
+        BuildingType::QuantumCommArray => {
+            entity.insert((
+                crate::layer1::ghost_frequencies::QuantumCommArray::default(),
+                crate::layer1::ghost_frequencies::Powered::default(),
+                PowerConsumer {
+                    demand: crate::layer1::ghost_frequencies::QUANTUM_ARRAY_POWER_DEMAND,
+                    active: false,
+                },
+            ));
+        }
         BuildingType::CommsRelay => {
             entity.insert(PowerConsumer {
                 // Mirrors `layer2::comms::BUILDING_RELAY_DEMAND` (kept
