@@ -1572,6 +1572,8 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<Events<crate::layer1::social::grievances::PostGrievanceEvent>>();
     world.init_resource::<Events<crate::layer1::deep_crust_resonance::ExcavationEvent>>();
     world.init_resource::<Events<crate::layer1::logistics::mycelial::ContaminationEvent>>();
+    world.init_resource::<Events<crate::layer1::logistics::mycelial::MycelialTransportEvent>>();
+    world.init_resource::<Events<crate::layer1::logistics::mycelial::ContagionEvent>>();
     world.init_resource::<Events<crate::layer1::resources::MiningEvent>>();
     world.init_resource::<Events<crate::layer1::spiteful_will::InheritanceEvent>>();
     world.init_resource::<crate::layer1::spiteful_will::WillLedger>();
@@ -3186,6 +3188,8 @@ mod tests {
         world.init_resource::<Events<crate::layer1::whispering_ore::MineSealedEvent>>();
         world.init_resource::<Events<crate::layer1::deep_crust_resonance::ExcavationEvent>>();
         world.init_resource::<Events<crate::layer1::logistics::mycelial::ContaminationEvent>>();
+        world.init_resource::<Events<crate::layer1::logistics::mycelial::MycelialTransportEvent>>();
+        world.init_resource::<Events<crate::layer1::logistics::mycelial::ContagionEvent>>();
         world.init_resource::<Events<crate::layer1::mycelial::MycelialTripwireEvent>>();
         world.init_resource::<crate::layer3::council::GalacticCouncil>();
         world.init_resource::<crate::layer2::syzygy::SyzygyCycle>();

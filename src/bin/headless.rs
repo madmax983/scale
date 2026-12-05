@@ -604,6 +604,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "nanoforge" => handle_nanoforge_command(world, &parts),
         "gravdebt" => handle_gravdebt_command(world, &parts),
         "heliumvine" => handle_heliumvine_command(world, &parts),
+        "mycelial" => handle_mycelial_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
         "goo" => handle_goo_command(world, &parts),
@@ -4036,8 +4037,11 @@ fn print_stats(world: &mut World) {
     // Spec 456: helium-vine census for STATS (panel: `heliumvine`).
     let (heliumvines, vine_lift, roofless, floating_vines, roofs_lost, vines_lost) =
         scale::layer1::helium_vine::helium_vine_stats(world);
+    // Spec 457: mycelial-network census for STATS (panel: `mycelial`).
+    let (mycelial_nodes, mycelial_connected, mycelial_contaminated, mycelial_stored) =
+        scale::layer1::logistics::mycelial::mycelial_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={}",
         tick,
         scenario,
         pops,
@@ -4342,7 +4346,11 @@ fn print_stats(world: &mut World) {
         roofless,
         floating_vines,
         roofs_lost,
-        vines_lost
+        vines_lost,
+        mycelial_nodes,
+        mycelial_connected,
+        mycelial_contaminated,
+        mycelial_stored
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15155,6 +15163,219 @@ fn handle_stellarforge_command(world: &mut World, parts: &[&str]) {
             lines.push_str(&format!("Stellar Alloys in ledger: {alloys:.1}"));
             print_dashboard_panel(
                 "STELLAR FORGES",
+                lines.trim_end(),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+
+fn handle_mycelial_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::crafting::byproducts::Inventory;
+    use scale::layer1::logistics::mycelial::{
+        DiseaseCarrier, MycelialFilter, MycelialNetwork, MycelialNode, MycelialTransportEvent,
+    };
+    use scale::layer1::map::GridPosition;
+    use scale::layer1::resources::ResourceType;
+
+    fn parse_resource(name: &str) -> Option<ResourceType> {
+        match name.to_ascii_lowercase().as_str() {
+            "stone" => Some(ResourceType::Stone),
+            "wood" => Some(ResourceType::Wood),
+            "food" => Some(ResourceType::Food),
+            "ore" => Some(ResourceType::Ore),
+            "metal" => Some(ResourceType::Metal),
+            _ => None,
+        }
+    }
+
+    match parts.get(1).copied() {
+        Some("place") => {
+            // `mycelial place <x> <y> [stone_amount]` — grow a connected
+            // node, optionally stocked with stone for a transport demo.
+            let x = parts.get(2).and_then(|s| s.parse::<i32>().ok()).unwrap_or(10);
+            let y = parts.get(3).and_then(|s| s.parse::<i32>().ok()).unwrap_or(10);
+            let stock = parts.get(4).and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
+            let mut inventory = Inventory {
+                items: vec![],
+                capacity: 1000,
+            };
+            if stock > 0 {
+                inventory.add(ResourceType::Stone, stock);
+            }
+            let entity = world
+                .spawn((MycelialNode::connected(), GridPosition { x, y }, inventory))
+                .id();
+            if let Some(mut network) = world.get_resource_mut::<MycelialNetwork>() {
+                network.nodes.insert(GridPosition { x, y });
+            }
+            print_dashboard_panel(
+                "MYCELIAL",
+                &format!(
+                    "A mycelial node (id {}) links into the network at ({x}, {y}), stocked with {stock} stone. Grow a second with `mycelial place <x> <y>`, then move stock with `mycelial send <from_id> <to_id> [amount]` — or seed a carrier with `mycelial infect <id>` and watch mycelial_contaminated= in STATS.",
+                    entity.index()
+                ),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("send") => {
+            // `mycelial send <from_index> <to_index> [amount] [resource]`
+            let from = parts.get(2).and_then(|s| s.parse::<u32>().ok());
+            let to = parts.get(3).and_then(|s| s.parse::<u32>().ok());
+            let amount = parts.get(4).and_then(|s| s.parse::<u32>().ok()).unwrap_or(50);
+            let resource = parts
+                .get(5)
+                .and_then(|s| parse_resource(s))
+                .unwrap_or(ResourceType::Stone);
+            let (Some(from), Some(to)) = (from, to) else {
+                print_dashboard_panel(
+                    "MYCELIAL",
+                    "Usage: `mycelial send <from_id> <to_id> [amount] [resource]` — ids are the numbers shown by `mycelial place` / `mycelial`.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+                return;
+            };
+            // Entity indices from the panel map back to live entities by
+            // scanning node entities for a matching index.
+            let mut source = None;
+            let mut destination = None;
+            {
+                let mut query = world.query::<(bevy_ecs::entity::Entity, &MycelialNode)>();
+                for (entity, _) in query.iter(world) {
+                    if entity.index() == from {
+                        source = Some(entity);
+                    }
+                    if entity.index() == to {
+                        destination = Some(entity);
+                    }
+                }
+            }
+            let (Some(source), Some(destination)) = (source, destination) else {
+                print_dashboard_panel(
+                    "MYCELIAL",
+                    "One of those ids is not a live mycelial node. Run `mycelial` to list nodes.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+                return;
+            };
+            world.send_event(MycelialTransportEvent {
+                source,
+                destination,
+                resource,
+                amount,
+            });
+            print_dashboard_panel(
+                "MYCELIAL",
+                &format!(
+                    "The network pulses: up to {amount} {resource:?} will flow from node {from} to node {to} on the next tick. Run `tick 1` and check `mycelial`."
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+        Some("infect") => {
+            // `mycelial infect <id>` — seed a disease carrier on a node.
+            let target = parts.get(2).and_then(|s| s.parse::<u32>().ok());
+            let mut done = false;
+            if let Some(target) = target {
+                let mut found = None;
+                {
+                    let mut query = world.query::<(bevy_ecs::entity::Entity, &MycelialNode)>();
+                    for (entity, _) in query.iter(world) {
+                        if entity.index() == target {
+                            found = Some(entity);
+                        }
+                    }
+                }
+                if let Some(entity) = found {
+                    world.entity_mut(entity).insert(DiseaseCarrier {
+                        pathogen_id: "blight_strain_a".to_string(),
+                    });
+                    done = true;
+                }
+            }
+            print_dashboard_panel(
+                "MYCELIAL",
+                if done {
+                    "A carrier stirs in the network. On the next ticks the blight attempts to spread to every other connected, unfiltered node — watch mycelial_contaminated= in STATS."
+                } else {
+                    "Usage: `mycelial infect <id>` with a live node id from `mycelial`."
+                },
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("filter") => {
+            // `mycelial filter <id>` — grow a filter over a node (§5).
+            let target = parts.get(2).and_then(|s| s.parse::<u32>().ok());
+            let mut done = false;
+            if let Some(target) = target {
+                let mut found = None;
+                {
+                    let mut query = world.query::<(bevy_ecs::entity::Entity, &MycelialNode)>();
+                    for (entity, _) in query.iter(world) {
+                        if entity.index() == target {
+                            found = Some(entity);
+                        }
+                    }
+                }
+                if let Some(entity) = found {
+                    world.entity_mut(entity).insert(MycelialFilter);
+                    done = true;
+                }
+            }
+            print_dashboard_panel(
+                "MYCELIAL",
+                if done {
+                    "A filter membrane grows over the node. It will not receive pathogens from the network."
+                } else {
+                    "Usage: `mycelial filter <id>` with a live node id from `mycelial`."
+                },
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        _ => {
+            let mut lines = String::new();
+            {
+                let mut query = world.query::<(
+                    bevy_ecs::entity::Entity,
+                    &MycelialNode,
+                    &GridPosition,
+                    Option<&Inventory>,
+                    Option<&DiseaseCarrier>,
+                    Option<&MycelialFilter>,
+                )>();
+                for (entity, node, pos, inventory, carrier, filter) in query.iter(world) {
+                    let stored = inventory.map_or(0, |i| i.total_amount());
+                    lines.push_str(&format!(
+                        "Node {} at ({}, {}): connected={} contaminated={} stored={}{}{}\n",
+                        entity.index(),
+                        pos.x,
+                        pos.y,
+                        node.connected,
+                        node.is_contaminated,
+                        stored,
+                        if carrier.is_some() { " carrier" } else { "" },
+                        if filter.is_some() { " filtered" } else { "" },
+                    ));
+                }
+            }
+            if lines.is_empty() {
+                lines.push_str("No mycelial nodes. Grow one: `mycelial place <x> <y> [stone]`.\n");
+            }
+            let (nodes, connected, contaminated, stored) =
+                scale::layer1::logistics::mycelial::mycelial_stats(world);
+            lines.push_str(&format!(
+                "Network: nodes={nodes} connected={connected} contaminated={contaminated} stored={stored}"
+            ));
+            print_dashboard_panel(
+                "MYCELIAL",
                 lines.trim_end(),
                 Some(comfy_table::Color::Cyan),
                 None,
