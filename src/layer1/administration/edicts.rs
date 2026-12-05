@@ -160,6 +160,11 @@ pub enum Policy {
     CitizenInformant,
     /// Spec 387: Safety Protocols — global edict: hazard risk x0.5 colony-wide, work speed -0.10.
     SafetyProtocols,
+    /// Spec 460: Double-Verification — critical jobs need a performer
+    /// plus a distinct verifier; verified critical work has a 0%
+    /// accident chance and unverified critical work stalls. See
+    /// `crate::layer1::bureau_of_redundancy`.
+    DoubleVerification,
     /// Spec 418: Elder Half Rations — elders eat at half rate (their
     /// hunger decay is halved in `decay_needs_system`) at the cost of
     /// an elder-only morale scar for as long as the edict stands. The

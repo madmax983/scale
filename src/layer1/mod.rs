@@ -471,6 +471,11 @@ pub use helium_vine::*;
 /// The Monumental Ego (Spec 458).
 pub mod monumental_ego;
 pub use monumental_ego::*;
+/// The Bureau of Redundancy (Spec 460).
+pub mod bureau_of_redundancy;
+pub use bureau_of_redundancy::{
+    bureau_stats, BureauState, CriticalJob, CriticalJobKind,
+};
 /// Ghost Frequencies (Spec 459).
 pub mod ghost_frequencies;
 pub use ghost_frequencies::{

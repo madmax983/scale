@@ -606,6 +606,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "heliumvine" => handle_heliumvine_command(world, &parts),
         "monument" => handle_monument_command(world, &parts),
         "ghost" => handle_ghost_command(world, &parts),
+        "bureau" => handle_bureau_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
@@ -4048,8 +4049,11 @@ fn print_stats(world: &mut World) {
     // Spec 459: ghost-frequency census for STATS (panel: `ghost`).
     let (ghost_arrays, ghost_broadcasts, ghost_warnings, ghost_false, ghost_techs, ghost_divergence) =
         scale::layer1::ghost_frequencies::ghost_stats(world);
+    // Spec 460: bureau-of-redundancy census for STATS (panel: `bureau`).
+    let (bureau_jobs, bureau_stalled, bureau_verified) =
+        scale::layer1::bureau_of_redundancy::bureau_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={}",
         tick,
         scenario,
         pops,
@@ -4371,7 +4375,10 @@ fn print_stats(world: &mut World) {
         ghost_warnings,
         ghost_false,
         ghost_techs,
-        ghost_divergence
+        ghost_divergence,
+        bureau_jobs,
+        bureau_stalled,
+        bureau_verified
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15535,6 +15542,132 @@ fn handle_heliumvine_command(world: &mut World, parts: &[&str]) {
     }
 }
 
+
+/// Spec 460 The Bureau of Redundancy: `bureau` panel, `bureau on|off`
+/// (toggle the Double-Verification edict on the real ColonyPolicies
+/// lane), `bureau job [surgery|manufacturing|reactor|routine]` (spawn a
+/// critical job performed by a real pop, no verifier), and
+/// `bureau verify` (assign a distinct second pop as verifier to every
+/// waiting job — the manual form of the auto-assign system).
+fn handle_bureau_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::administration::edicts::{ColonyPolicies, Policy};
+    use scale::layer1::bureau_of_redundancy::{BureauState, CriticalJob, CriticalJobKind};
+    match parts.get(1).copied() {
+        Some("on") | Some("off") => {
+            let on = parts.get(1).copied() == Some("on");
+            let mut policies = world.resource_mut::<ColonyPolicies>();
+            if on {
+                policies.enable(Policy::DoubleVerification);
+            } else {
+                policies.disable(Policy::DoubleVerification);
+            }
+            print_dashboard_panel(
+                "BUREAU OF REDUNDANCY",
+                &format!(
+                    "Double-Verification is now {}. Critical jobs need a performer + a distinct verifier; verified work is accident-proof at half rate; unverified critical work stalls.",
+                    if on { "ACTIVE" } else { "repealed" }
+                ),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("job") => {
+            let kind = parts
+                .get(2)
+                .and_then(|t| CriticalJobKind::parse(t))
+                .unwrap_or(CriticalJobKind::Surgery);
+            let performer = {
+                let mut q = world.query_filtered::<Entity, With<Pop>>();
+                q.iter(world).next()
+            };
+            if let Some(performer) = performer {
+                world.spawn(CriticalJob::new(kind, performer));
+                // The resource is initialized on the first sim tick;
+                // a `bureau job` before any tick must not panic.
+                world.init_resource::<BureauState>();
+                world.resource_mut::<BureauState>().jobs_spawned += 1;
+                print_dashboard_panel(
+                    "BUREAU OF REDUNDANCY",
+                    &format!(
+                        "Filed a critical job: {} (performer {performer:?}, no verifier). With the edict on (`bureau on`) it stalls until verified — `bureau verify` or wait for auto-assignment on tick.",
+                        kind.label()
+                    ),
+                    Some(comfy_table::Color::Cyan),
+                    None,
+                );
+            } else {
+                print_dashboard_panel(
+                    "BUREAU OF REDUNDANCY",
+                    "No pops in the colony to perform a critical job.",
+                    Some(comfy_table::Color::Red),
+                    None,
+                );
+            }
+        }
+        Some("verify") => {
+            let pops: Vec<Entity> = {
+                let mut q = world.query_filtered::<Entity, With<Pop>>();
+                let mut v: Vec<Entity> = q.iter(world).collect();
+                v.sort_unstable();
+                v
+            };
+            let mut assigned = 0usize;
+            let mut jobs: Vec<Entity> = {
+                let mut q = world.query_filtered::<Entity, With<CriticalJob>>();
+                q.iter(world).collect()
+            };
+            jobs.sort_unstable();
+            for job_entity in jobs {
+                let (performer, has_verifier) = world
+                    .get::<CriticalJob>(job_entity)
+                    .map_or((None, true), |j| (j.assigned_pop, j.has_verifier()));
+                if has_verifier {
+                    continue;
+                }
+                if let Some(verifier) = pops.iter().copied().find(|p| Some(*p) != performer) {
+                    if let Some(mut job) = world.get_mut::<CriticalJob>(job_entity) {
+                        job.verifier_pop = Some(verifier);
+                        assigned += 1;
+                    }
+                }
+            }
+            print_dashboard_panel(
+                "BUREAU OF REDUNDANCY",
+                &format!("Assigned verifiers to {assigned} waiting critical job(s). Verified work progresses at half rate with a 0% accident chance."),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        _ => {
+            let (live, stalled, verified) =
+                scale::layer1::bureau_of_redundancy::bureau_stats(world);
+            let active = world
+                .get_resource::<ColonyPolicies>()
+                .is_some_and(|p| p.is_active(Policy::DoubleVerification));
+            let (spawned, stall_ticks, verified_ticks, assigned, zeroed) = world
+                .get_resource::<BureauState>()
+                .map_or((0, 0, 0, 0, 0), |s| {
+                    (
+                        s.jobs_spawned,
+                        s.stall_ticks,
+                        s.verified_ticks,
+                        s.verifiers_assigned,
+                        s.accidents_zeroed,
+                    )
+                });
+            print_dashboard_panel(
+                "BUREAU OF REDUNDANCY",
+                &format!(
+                    "Double-Verification: {} | Critical jobs: {live} (stalled {stalled} — {}, verified {verified}) | Filed: {spawned} | Stall ticks: {stall_ticks} | Verified ticks: {verified_ticks} | Auto-verifiers: {assigned} | Accident chances zeroed: {zeroed}\nToggle: `bureau on|off` | File work: `bureau job [surgery|manufacturing|reactor|routine]` | Verify: `bureau verify`",
+                    if active { "ACTIVE" } else { "off" },
+                    scale::layer1::bureau_of_redundancy::WAITING_FOR_VERIFIER_TEXT
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
 
 /// Spec 459 Ghost Frequencies: `ghost` panel, `ghost place` (debug
 /// placement + power tap, mirroring `gravdebt place`), and broadcast

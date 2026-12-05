@@ -77,6 +77,12 @@ pub const EXTRA_WORKER_RISK_FACTOR: f32 = 0.25;
 /// Risk multiplier contributed by the Safety Protocols edict.
 #[must_use]
 pub fn safety_risk_multiplier(policies: &ColonyPolicies) -> f32 {
+    // Spec 460: Double-Verification zeroes building-lane accident risk
+    // while it stands (verified work cannot have an accident, and
+    // unverified critical work never runs).
+    if policies.is_active(Policy::DoubleVerification) {
+        return 0.0;
+    }
     if policies.is_active(Policy::SafetyProtocols) {
         SAFETY_PROTOCOLS_RISK_MULTIPLIER
     } else {
