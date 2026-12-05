@@ -935,6 +935,11 @@ fn init_simulation_resources(world: &mut World) {
     // (first-tick pattern — the detachment chain reads both tick one).
     world.init_resource::<crate::layer1::helium_vine::HeliumVineTracker>();
     world.init_resource::<Events<crate::layer1::helium_vine::RoofDetachedEvent>>();
+    // Spec 458 The Monumental Ego: edict registry, ledger, and the
+    // refusal event bus (first-tick pattern).
+    world.init_resource::<crate::layer1::monumental_ego::ActiveVanityEdicts>();
+    world.init_resource::<crate::layer1::monumental_ego::MonumentalEgoState>();
+    world.init_resource::<Events<crate::layer1::monumental_ego::EdictRefusedEvent>>();
     // Spec 445 The Heirloom Virus: trigger + ledger/reveal state, and
     // the breeding event bus (first-tick pattern — the inheritance
     // system reads it from tick one).

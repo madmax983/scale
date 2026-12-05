@@ -320,6 +320,23 @@ pub fn register(schedule: &mut Schedule) {
             .chain()
             .in_set(Layer1SystemSet::Economy),
     );
+    // Spec 458: the monumental ego — prestige tracking, megalomania,
+    // the vanity edict, targeted civil war on refusal, construction,
+    // Layer 3 diplomacy, and the shadow over the slums at its base.
+    // Separate block (tuple arity).
+    schedule.add_systems(
+        (
+            crate::layer1::monumental_ego::track_prestige_time_system,
+            crate::layer1::monumental_ego::monumental_ego_development_system,
+            crate::layer1::monumental_ego::megalomania_edict_system,
+            crate::layer1::monumental_ego::handle_vanity_edict_refusal_system,
+            crate::layer1::monumental_ego::vanity_construction_system,
+            crate::layer1::monumental_ego::vanity_diplomacy_system,
+            crate::layer1::monumental_ego::vanity_shadow_morale_system,
+        )
+            .chain()
+            .in_set(Layer1SystemSet::Economy),
+    );
     // Spec 455: stellar forge — production, thermal stress, then flare
     // damage through the explosion pipeline. Separate block (tuple arity).
     schedule.add_systems(

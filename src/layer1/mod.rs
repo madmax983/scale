@@ -468,6 +468,9 @@ pub use gravitational_debt::*;
 /// Gravity-Defying Flora / Helium-Vines (Spec 456).
 pub mod helium_vine;
 pub use helium_vine::*;
+/// The Monumental Ego (Spec 458).
+pub mod monumental_ego;
+pub use monumental_ego::*;
 /// Exodus mechanisms for pops leaving
 pub mod exodus;
 pub use exodus::*;

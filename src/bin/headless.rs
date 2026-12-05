@@ -604,6 +604,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "nanoforge" => handle_nanoforge_command(world, &parts),
         "gravdebt" => handle_gravdebt_command(world, &parts),
         "heliumvine" => handle_heliumvine_command(world, &parts),
+        "monument" => handle_monument_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
@@ -4040,8 +4041,11 @@ fn print_stats(world: &mut World) {
     // Spec 457: mycelial-network census for STATS (panel: `mycelial`).
     let (mycelial_nodes, mycelial_connected, mycelial_contaminated, mycelial_stored) =
         scale::layer1::logistics::mycelial::mycelial_stats(world);
+    // Spec 458: monumental-ego census for STATS (panel: `monument`).
+    let (megalomania, vanity_edict, civilwar, vanity, vanity_done, vanity_boost, vanity_shadowed) =
+        scale::layer1::monumental_ego::monumental_ego_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={}",
         tick,
         scenario,
         pops,
@@ -4350,7 +4354,14 @@ fn print_stats(world: &mut World) {
         mycelial_nodes,
         mycelial_connected,
         mycelial_contaminated,
-        mycelial_stored
+        mycelial_stored,
+        megalomania,
+        vanity_edict,
+        civilwar,
+        vanity,
+        vanity_done,
+        vanity_boost,
+        vanity_shadowed
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -20544,5 +20555,169 @@ fn handle_override_command(world: &mut World) {
             );
         }
         None => println!("OVERRIDE no live spiteful will to override."),
+    }
+}
+
+/// Spec 458: `monument` — the monumental-ego demo/status panel.
+/// Subcommands: `monument leader` (crown a max-prestige Governor),
+/// `monument refuse` (refuse the edict -> loyalist civil war),
+/// `monument build [x] [y]` (pay the wealth-scaled sink and build),
+/// bare `monument` prints status.
+fn handle_monument_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::monumental_ego::{
+        monumental_ego_stats, start_vanity_megastructure, ActiveVanityEdicts, EdictRefusedEvent,
+        LeaderPrestige, LoyalistFaction, LoyalistStance, MonumentLeader, MonumentalEgoState,
+        TraitMegalomania, VanityEdictType, LOYALIST_FACTION_NAME,
+    };
+    match parts.get(1).copied() {
+        Some("leader") => {
+            // Crown the first pop as a Governor at max prestige, long held.
+            let target = {
+                let mut query = world.query::<bevy_ecs::entity::Entity>();
+                query.iter(world).next()
+            };
+            // Prefer a real pop entity.
+            let pop_target = {
+                let mut query =
+                    world.query::<(bevy_ecs::entity::Entity, &scale::layer1::pop::Pop)>();
+                query.iter(world).next().map(|(e, _)| e)
+            };
+            let Some(entity) = pop_target.or(target) else {
+                print_dashboard_panel(
+                    "MONUMENT",
+                    "No pops in the colony to crown yet.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+                return;
+            };
+            {
+                let mut e = world.entity_mut(entity);
+                e.insert(MonumentLeader {
+                    is_governor: true,
+                    is_mayor: false,
+                });
+                e.insert(LeaderPrestige {
+                    current: 100.0,
+                    max: 100.0,
+                    time_at_max: 50.0,
+                });
+            }
+            print_dashboard_panel(
+                "MONUMENT",
+                "A Governor now sits at maximum prestige, and has sat there a long while. Watch megalomania= in STATS — the ego is ripening.",
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("refuse") => {
+            // Ensure a loyalist faction exists, then fire the real refusal event.
+            let leader = {
+                let mut query =
+                    world.query::<(bevy_ecs::entity::Entity, &MonumentLeader)>();
+                query.iter(world).next().map(|(e, _)| e)
+            };
+            let has_loyalists = {
+                let mut query = world.query::<&LoyalistFaction>();
+                query.iter(world).next().is_some()
+            };
+            if !has_loyalists {
+                if let Some(leader) = leader {
+                    world.spawn((
+                        LoyalistFaction {
+                            name: LOYALIST_FACTION_NAME.to_string(),
+                            leader,
+                            loyalty: 0.95,
+                        },
+                        LoyalistStance::Neutral,
+                    ));
+                }
+            }
+            world
+                .resource_mut::<bevy_ecs::event::Events<EdictRefusedEvent>>()
+                .send(EdictRefusedEvent {
+                    edict: VanityEdictType::BuildVanityMegastructure,
+                });
+            if let Some(mut edicts) = world.get_resource_mut::<ActiveVanityEdicts>() {
+                edicts.remove(&VanityEdictType::BuildVanityMegastructure);
+            }
+            print_dashboard_panel(
+                "MONUMENT",
+                "The vanity edict is REFUSED. Tick forward — the Leader Loyalists will answer with civil war (watch civilwar= in STATS).",
+                Some(comfy_table::Color::Red),
+                None,
+            );
+        }
+        Some("build") => {
+            let leader = {
+                let mut query =
+                    world.query::<(bevy_ecs::entity::Entity, &MonumentLeader)>();
+                query.iter(world).next().map(|(e, _)| e)
+            };
+            let Some(leader) = leader else {
+                print_dashboard_panel(
+                    "MONUMENT",
+                    "No leader to build for. Crown one first: `monument leader`.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+                return;
+            };
+            let x = parts.get(2).and_then(|s| s.parse::<i32>().ok()).unwrap_or(30);
+            let y = parts.get(3).and_then(|s| s.parse::<i32>().ok()).unwrap_or(30);
+            match start_vanity_megastructure(
+                world,
+                leader,
+                scale::layer1::core::map::GridPosition { x, y },
+            ) {
+                Some(_) => print_dashboard_panel(
+                    "MONUMENT",
+                    &format!(
+                        "Ground breaks at ({x}, {y}). The wealth-scaled sink is paid; tick ~10 to complete it, then watch vanity_boost= and vanity_shadowed= in STATS."
+                    ),
+                    Some(comfy_table::Color::Green),
+                    None,
+                ),
+                None => print_dashboard_panel(
+                    "MONUMENT",
+                    "The treasury cannot pay the wealth-scaled cost (metal + fuel). The monument remains a dream.",
+                    Some(comfy_table::Color::Red),
+                    None,
+                ),
+            }
+        }
+        _ => {
+            let (mega, edict, war, standing, done, boost, shadowed) =
+                monumental_ego_stats(world);
+            let leader_state = {
+                let mut query = world
+                    .query::<(&MonumentLeader, Option<&LeaderPrestige>, Option<&TraitMegalomania>)>();
+                query
+                    .iter(world)
+                    .next()
+                    .map(|(_, prestige, mega_trait)| {
+                        format!(
+                            "prestige={:.0}/{:.0} time_at_max={:.0} megalomania={}",
+                            prestige.map_or(0.0, |p| p.current),
+                            prestige.map_or(0.0, |p| p.max),
+                            prestige.map_or(0.0, |p| p.time_at_max),
+                            mega_trait.is_some()
+                        )
+                    })
+                    .unwrap_or_else(|| "no leader crowned (`monument leader`)".to_string())
+            };
+            let war_faction = world
+                .get_resource::<MonumentalEgoState>()
+                .and_then(|s| s.civil_war_faction.clone())
+                .unwrap_or_else(|| "none".to_string());
+            print_dashboard_panel(
+                "MONUMENT",
+                &format!(
+                    "Leader: {leader_state}\nMegalomaniacs={mega} edict_active={edict} civil_war={war} (faction: {war_faction}) monuments={standing} complete={done} diplomacy_boost={boost} shadowed_pops={shadowed}\nCommands: `monument leader` | `monument build [x] [y]` | `monument refuse`"
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
     }
 }
