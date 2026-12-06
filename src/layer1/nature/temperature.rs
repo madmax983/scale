@@ -343,6 +343,7 @@ pub fn update_temperature_system(
     quirks: Option<Res<crate::layer1::quirks::PlanetaryTraits>>,
     cycle: Option<Res<DayNightCycle>>,
     dysonian: Option<Res<crate::layer2::dysonian::DysonianState>>,
+    albedo: Option<Res<crate::layer2::albedo_mining::AlbedoState>>,
     rings: Option<Res<crate::layer2::planetary_rings::PlanetaryRingState>>,
     eclipse: Option<Res<crate::layer2::void_leviathan::LeviathanEclipse>>,
     terrain: Res<TerrainGrid>,
@@ -374,6 +375,15 @@ pub fn update_temperature_system(
     // the ambient baseline. Ambient is recomputed from season each
     // tick above, so this is absolute, not cumulative; shadow 0.0
     // (or no state) is an exact no-op.
+    // Spec 464 Albedo Mining: a mined-thin ice ring reflects less
+    // sunlight, so the ambient baseline rises by the ledger offset.
+    // Inactive ledger (no ice ring) is an exact no-op.
+    if let Some(albedo) = albedo.as_deref() {
+        if albedo.has_ring {
+            grid.ambient += albedo.temp_offset;
+        }
+    }
+
     let dyson_shadow = dysonian.as_deref().map_or(0.0, |s| s.shadow_factor);
     if dyson_shadow > 0.0 {
         grid.ambient -= crate::layer2::dysonian::TEMPERATURE_DROP_PER_SHADOW * dyson_shadow;

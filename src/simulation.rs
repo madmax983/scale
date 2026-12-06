@@ -214,6 +214,15 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 464 Albedo Mining: mining first, then the ledger mirror
+    // the real temperature system reads.
+    schedule.add_systems(
+        (
+            crate::layer2::albedo_mining::mine_ice_ring_system,
+            crate::layer2::albedo_mining::update_albedo_state_system,
+        )
+            .chain(),
+    );
     // Spec 383 Diplomatic Marriage: marry off a high-status / high-skill
     // pop to a foreign faction — the pop departs, the faction allies.
     schedule.add_systems(
@@ -1490,6 +1499,10 @@ fn init_simulation_resources(world: &mut World) {
     // Spec 407 Planetary Rings: shadow ledger (first-tick pattern —
     // the temperature system and the shadow-state system read it).
     world.init_resource::<crate::layer2::planetary_rings::PlanetaryRingState>();
+    // Spec 464 Albedo Mining: climate ledger + event bus (first-tick
+    // pattern - the temperature system reads the ledger on tick one).
+    world.init_resource::<crate::layer2::albedo_mining::AlbedoState>();
+    world.init_resource::<Events<crate::layer2::albedo_mining::MineIceRingEvent>>();
     // Spec 401 Asteroid Redirect: ledger + director + event bus
     // (first-tick pattern — the redirect systems read these on tick one).
     world.init_resource::<crate::layer2::asteroid_redirect::AsteroidRedirectState>();

@@ -651,6 +651,9 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "swarms" => print_swarms(world),
         "ring" => handle_ring_command(world, &parts),
         "rings" => print_rings(world),
+        "ice_ring" => handle_ice_ring_command(world, &parts),
+        "mine_ring" => handle_mine_ring_command(world, &parts),
+        "albedo" => print_albedo(world),
         "heater" => handle_heater_command(world, &parts),
         "insulate" => handle_insulate_command(world, &parts),
         "thermals" => print_thermals(world),
@@ -3916,6 +3919,8 @@ fn print_stats(world: &mut World) {
     let quarantine_label = scale::layer1::quarantine::quarantine_stats_label(world);
     // Spec 407: planetary-ring census for STATS (full panel: `rings`).
     let rings_label = scale::layer2::planetary_rings::rings_stats_label(world);
+    // Spec 464: albedo-mining census for STATS (full panel: `albedo`).
+    let albedo_label = scale::layer2::albedo_mining::albedo_stats_label(world);
     // Spec 408: galactic-tourism census for STATS (full panel: `tourists`).
     let tourists_label = scale::layer1::tourism::tourism_stats_label(world);
     // Spec 409: shipbreaking census for STATS (full panel: `hull`).
@@ -4068,7 +4073,7 @@ fn print_stats(world: &mut World) {
     let (biotransit_networks, biotransit_nodes, biotransit_throughput, biotransit_diseased, biotransit_transferred, biotransit_pathogens) =
         scale::layer1::logistics::biological_transit::biological_transit_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={}",
         tick,
         scenario,
         pops,
@@ -4261,6 +4266,7 @@ fn print_stats(world: &mut World) {
         cyber_label,
         quarantine_label,
         rings_label,
+        albedo_label,
         tourists_label,
         shipbreak_label,
         inspector_label,
@@ -19870,6 +19876,60 @@ fn print_swarms(world: &mut World) {
     if census.stars == 0 {
         println!("No swarm yet — launch collectors with `swarm [n]` (default 50). Power rises 10 per collector; sunlight falls toward the 0.90 shadow cap at 1000 collectors.");
     }
+}
+
+
+// Spec 464 Albedo Mining: `ice_ring [mass]` gives the colony planet a
+// pristine ice ring (default 1000 mass); `mine_ring [amount]` mines it
+// (default 100), paying water into the real stockpile and warming the
+// planet as the albedo falls; `albedo` inspects the layer.
+fn handle_ice_ring_command(world: &mut World, parts: &[&str]) {
+    use scale::layer2::albedo_mining::{albedo_census, ensure_ice_ring, DEFAULT_ICE_RING_MASS};
+    let mass: f32 = parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(DEFAULT_ICE_RING_MASS);
+    if mass <= 0.0 {
+        println!("Ice ring mass must be positive - try `ice_ring 1000`.");
+        return;
+    }
+    let planet = ensure_ice_ring(world, mass);
+    let census = albedo_census(world);
+    println!(
+        "The colony planet (entity {}) now wears an ice ring: {:.0}/{:.0} mass, albedo {:.2} - mining it pays water and steals the planetary shade (+{:.1}C warming so far). Watch STATS albedo=.",
+        planet.index(), census.current_mass, census.total_mass, census.albedo, census.temp_offset
+    );
+}
+
+fn handle_mine_ring_command(world: &mut World, parts: &[&str]) {
+    use scale::layer2::albedo_mining::{albedo_census, mine_colony_ice_ring};
+    let amount: f32 = parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(100.0);
+    if amount <= 0.0 {
+        println!("Mining amount must be positive - try `mine_ring 100`.");
+        return;
+    }
+    world.init_resource::<scale::layer1::resources::ColonyResources>();
+    let water_before = world.resource::<scale::layer1::resources::ColonyResources>().water;
+    let mined = mine_colony_ice_ring(world, amount);
+    let water_after = world.resource::<scale::layer1::resources::ColonyResources>().water;
+    let census = albedo_census(world);
+    if mined <= 0.0 {
+        println!("The ice ring is stripped bare - nothing left to mine. Albedo {:.2}, planet +{:.1}C for the loss.", census.albedo, census.temp_offset);
+        return;
+    }
+    println!(
+        "Mined {:.0} mass from the ice ring ({:.0}/{:.0} left): albedo now {:.2}, global temperature +{:.1}C, water {:.1} -> {:.1} (stockpile).",
+        mined, census.current_mass, census.total_mass, census.albedo, census.temp_offset, water_before, water_after
+    );
+}
+
+fn print_albedo(world: &mut World) {
+    let census = scale::layer2::albedo_mining::albedo_census(world);
+    if !census.has_ring && census.rings == 0 {
+        println!("No ice ring yet - give the colony planet one with `ice_ring [mass]` (default 1000), then `mine_ring [amount]` to trade shade for water.");
+        return;
+    }
+    println!(
+        "Albedo mining: {} ice-ringed planet(s) | colony ring: {} | albedo: {:.2} | mass: {:.0}/{:.0} | warming: +{:.1}C | water yielded: {:.1}",
+        census.rings, census.has_ring, census.albedo, census.current_mass, census.total_mass, census.temp_offset, census.water_yielded
+    );
 }
 
 // Spec 407 Planetary Rings: `ring [density]` gives the colony planet

@@ -63,6 +63,7 @@ mod mining_tests;
 pub mod orphan_fleet;
 pub mod phantom;
 pub mod planetary_rings;
+pub mod albedo_mining;
 pub mod planetary_spin_up;
 pub mod render;
 pub mod shielding;
