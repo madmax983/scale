@@ -610,6 +610,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "panopticon" => handle_panopticon_command(world, &parts),
         "zerog" => handle_zerog_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
+        "biotransit" => handle_biotransit_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
         "goo" => handle_goo_command(world, &parts),
@@ -4063,8 +4064,11 @@ fn print_stats(world: &mut World) {
     // Spec 462: zero-g sports census for STATS (panel: `zerog`).
     let (zerog_arenas, zerog_matches, zerog_injuries, zerog_spectators) =
         scale::layer1::social::zero_g_sports::zero_g_stats(world);
+    // Spec 463: biological-transit census for STATS (panel: `biotransit`).
+    let (biotransit_networks, biotransit_nodes, biotransit_throughput, biotransit_diseased, biotransit_transferred, biotransit_pathogens) =
+        scale::layer1::logistics::biological_transit::biological_transit_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={}",
         tick,
         scenario,
         pops,
@@ -4399,6 +4403,12 @@ fn print_stats(world: &mut World) {
         zerog_matches,
         zerog_injuries,
         zerog_spectators,
+        biotransit_networks,
+        biotransit_nodes,
+        biotransit_throughput,
+        biotransit_diseased,
+        biotransit_transferred,
+        biotransit_pathogens,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15219,6 +15229,125 @@ fn handle_stellarforge_command(world: &mut World, parts: &[&str]) {
     }
 }
 
+
+
+fn handle_biotransit_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::crafting::byproducts::Inventory;
+    use scale::layer1::logistics::biological_transit::{
+        BioTransitNutrients, FungalNetwork, Pathogen,
+    };
+    use scale::layer1::map::GridPosition;
+    use scale::layer1::resources::ResourceType;
+
+    match parts.get(1).copied() {
+        Some("grow") => {
+            // `biotransit grow <x> <y> [stone_stock]` — first grow
+            // creates the network; later grows link a new node tile
+            // (and spawn its stockpile inventory) into it.
+            let x = parts.get(2).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+            let y = parts.get(3).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+            let stock = parts.get(4).and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
+            let pos = GridPosition { x, y };
+            let mut inventory = Inventory { items: vec![], capacity: 1000 };
+            if stock > 0 {
+                inventory.add(ResourceType::Stone, stock);
+            }
+            world.spawn((pos, inventory));
+            let mut linked = false;
+            let mut query = world.query::<&mut FungalNetwork>();
+            for mut network in query.iter_mut(world) {
+                if !network.connected_nodes.contains(&pos) {
+                    network.connected_nodes.push(pos);
+                }
+                linked = true;
+                break;
+            }
+            if !linked {
+                world.spawn(FungalNetwork::new(vec![pos]));
+            }
+            print_dashboard_panel(
+                "BIOTRANSIT",
+                &format!("A living node links into the fungal transit at ({x}, {y}), stocked with {stock} stone. Feed it: `biotransit feed 10`, then `tick 1` and watch biotransit_throughput= in STATS; stock rides the conveyor to the last linked node."),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("feed") => {
+            let amount = parts.get(2).and_then(|s| s.parse::<f32>().ok()).unwrap_or(1.0);
+            // init first: the resource is only created by the tick
+            // pipeline, and feeding before tick 1 must not be lost.
+            world.init_resource::<BioTransitNutrients>();
+            world.resource_mut::<BioTransitNutrients>().pending += amount;
+            print_dashboard_panel(
+                "BIOTRANSIT",
+                &format!("{amount} nutrients are fed to the network. On the next tick training converts them to throughput (1.0 per unit, cap 100)."),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+        Some("infect") => {
+            let x = parts.get(2).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+            let y = parts.get(3).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+            world.spawn((Pathogen, GridPosition { x, y }));
+            print_dashboard_panel(
+                "BIOTRANSIT",
+                &format!("A pathogen settles at ({x}, {y}). If that tile is linked, the next ticks carry it to EVERY linked node at once — watch biotransit_diseased= / biotransit_pathogens= in STATS."),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("prune") => {
+            let x = parts.get(2).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+            let y = parts.get(3).and_then(|s| s.parse::<i32>().ok()).unwrap_or(0);
+            let pos = GridPosition { x, y };
+            let mut done = false;
+            let mut query = world.query::<&mut FungalNetwork>();
+            for mut network in query.iter_mut(world) {
+                if network.prune_node(&pos) {
+                    done = true;
+                }
+            }
+            print_dashboard_panel(
+                "BIOTRANSIT",
+                if done {
+                    "The node is burned out of the network; throughput drops 20% but the sickness can no longer ride that link."
+                } else {
+                    "Usage: `biotransit prune <x> <y>` with a linked node tile."
+                },
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        _ => {
+            let mut lines = String::new();
+            {
+                let mut query = world.query::<&FungalNetwork>();
+                for network in query.iter(world) {
+                    lines.push_str(&format!(
+                        "Network: nodes={} throughput={:.1} diseased={} fed={:.1} transferred={}\n",
+                        network.connected_nodes.len(),
+                        network.throughput,
+                        network.is_diseased,
+                        network.nutrients_fed,
+                        network.total_transferred,
+                    ));
+                    for node in &network.connected_nodes {
+                        lines.push_str(&format!("  node ({}, {})\n", node.x, node.y));
+                    }
+                }
+            }
+            if lines.is_empty() {
+                lines.push_str("No fungal transit network. Grow one: `biotransit grow <x> <y> [stone]`.\n");
+            }
+            let (networks, nodes, throughput, diseased, transferred, pathogens) =
+                scale::layer1::logistics::biological_transit::biological_transit_stats(world);
+            lines.push_str(&format!(
+                "Totals: networks={networks} nodes={nodes} throughput={throughput:.1} diseased={diseased} transferred={transferred} pathogens={pathogens}"
+            ));
+            print_dashboard_panel("BIOTRANSIT", lines.trim_end(), Some(comfy_table::Color::Cyan), None);
+        }
+    }
+}
 
 fn handle_mycelial_command(world: &mut World, parts: &[&str]) {
     use scale::layer1::crafting::byproducts::Inventory;

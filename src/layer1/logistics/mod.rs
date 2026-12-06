@@ -21,5 +21,7 @@ pub use beanstalk::*;
 pub use commute::*;
 pub mod mycelial;
 pub use mycelial::*;
+pub mod biological_transit;
+pub use biological_transit::*;
 pub mod gravity;
 pub use gravity::*;

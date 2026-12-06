@@ -508,6 +508,19 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 463 Biological Transit: train -> convey -> explicit
+    // transfers -> disease spread, as its own add_systems call (the
+    // Execution tuple in layer1::systems::execution is at the Bevy
+    // 0.15 arity cap — the Spec 276 lesson).
+    schedule.add_systems(
+        (
+            crate::layer1::logistics::biological_transit::train_network_system,
+            crate::layer1::logistics::biological_transit::fungal_conveyor_system,
+            crate::layer1::logistics::biological_transit::biological_transit_system,
+            crate::layer1::logistics::biological_transit::disease_transmission_system,
+        )
+            .chain(),
+    );
     // Spec 290 The Phantom Shift: Fringe pops work a secret night shift
     // repairing damaged structures off the books, growing a shadow economy
     // when the colony backlog is critical.
@@ -1626,6 +1639,10 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<Events<crate::layer1::logistics::mycelial::ContaminationEvent>>();
     world.init_resource::<Events<crate::layer1::logistics::mycelial::MycelialTransportEvent>>();
     world.init_resource::<Events<crate::layer1::logistics::mycelial::ContagionEvent>>();
+    // Spec 463 Biological Transit: ledger, nutrient staging, event bus (first-tick pattern).
+    world.init_resource::<crate::layer1::logistics::biological_transit::BioTransitState>();
+    world.init_resource::<crate::layer1::logistics::biological_transit::BioTransitNutrients>();
+    world.init_resource::<Events<crate::layer1::logistics::biological_transit::BioTransitEvent>>();
     world.init_resource::<Events<crate::layer1::resources::MiningEvent>>();
     world.init_resource::<Events<crate::layer1::spiteful_will::InheritanceEvent>>();
     world.init_resource::<crate::layer1::spiteful_will::WillLedger>();
@@ -3242,6 +3259,10 @@ mod tests {
         world.init_resource::<Events<crate::layer1::logistics::mycelial::ContaminationEvent>>();
         world.init_resource::<Events<crate::layer1::logistics::mycelial::MycelialTransportEvent>>();
         world.init_resource::<Events<crate::layer1::logistics::mycelial::ContagionEvent>>();
+    // Spec 463 Biological Transit: ledger, nutrient staging, event bus (first-tick pattern).
+    world.init_resource::<crate::layer1::logistics::biological_transit::BioTransitState>();
+    world.init_resource::<crate::layer1::logistics::biological_transit::BioTransitNutrients>();
+    world.init_resource::<Events<crate::layer1::logistics::biological_transit::BioTransitEvent>>();
         world.init_resource::<Events<crate::layer1::mycelial::MycelialTripwireEvent>>();
         world.init_resource::<crate::layer3::council::GalacticCouncil>();
         world.init_resource::<crate::layer2::syzygy::SyzygyCycle>();
