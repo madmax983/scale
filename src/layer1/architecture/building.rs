@@ -391,6 +391,8 @@ pub enum BuildingType {
     AntiGravGenerator,
     /// Quantum Comm Array: receives broadcasts from parallel colonies (Spec 459).
     QuantumCommArray,
+    /// Overseer Camera: panopticon surveillance node (Spec 461).
+    OverseerCamera,
 }
 
 impl BuildingType {
@@ -592,7 +594,7 @@ impl BuildingType {
             Self::Nanoforge => false,
             Self::School | Self::MediaStation => false,
             Self::Mainframe | Self::CommsRelay => false,
-            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump | Self::AntiGravGenerator | Self::QuantumCommArray => false,
+            Self::Billboard | Self::BiomassExtractor | Self::TradePad | Self::QuantumPad | Self::WaterPump | Self::AntiGravGenerator | Self::QuantumCommArray | Self::OverseerCamera => false,
             Self::Archive | Self::ArchiveOfRegret => true,
         }
     }
@@ -681,7 +683,7 @@ impl BuildingType {
             Self::TrashCannon => Some(Tech::Militia),
             Self::CryoPod => Some(Tech::Medical),
             Self::AuroralCollector => Some(Tech::Electromagnetism),
-            Self::TetherArray | Self::QuantumPad | Self::AntiGravGenerator | Self::QuantumCommArray => Some(Tech::Electromagnetism),
+            Self::TetherArray | Self::QuantumPad | Self::AntiGravGenerator | Self::QuantumCommArray | Self::OverseerCamera => Some(Tech::Electromagnetism),
             Self::CoreDrill => Some(Tech::Terraforming),
             Self::HarpoonLauncher => Some(Tech::Astronomy),
             Self::AtmosphericProcessor => Some(Tech::Terraforming),
@@ -786,6 +788,7 @@ impl BuildingType {
             Self::WaterPump => "Water Pump",
             Self::AntiGravGenerator => "Anti-Grav Generator",
             Self::QuantumCommArray => "Quantum Comm Array",
+            Self::OverseerCamera => "Overseer Camera",
         }
     }
 
@@ -863,6 +866,7 @@ impl BuildingType {
             Self::WaterPump => 'w',
             Self::AntiGravGenerator => '^',
             Self::QuantumCommArray => 'q',
+            Self::OverseerCamera => '◉',
         }
     }
 
@@ -1229,6 +1233,10 @@ impl BuildingType {
                 stone: 10.0,
                 ..ColonyResources::zeroed()
             },
+            Self::OverseerCamera => ColonyResources {
+                metal: 20.0,
+                ..ColonyResources::zeroed()
+            },
             Self::HarpoonLauncher => ColonyResources {
                 metal: 60.0,
                 stone: 20.0,
@@ -1546,6 +1554,7 @@ fn configure_building_components(entity: &mut EntityWorldMut, building_type: Bui
         | BuildingType::Airlock
         | BuildingType::Vent
         | BuildingType::TetherArray
+        | BuildingType::OverseerCamera
         | BuildingType::HarpoonLauncher
         | BuildingType::CultShrine
         | BuildingType::TradePad
@@ -2250,6 +2259,16 @@ fn configure_infrastructure(entity: &mut EntityWorldMut, building_type: Building
                 crate::layer1::gravitational_debt::Powered::default(),
                 PowerConsumer {
                     demand: crate::layer1::gravitational_debt::ANTIGRAV_POWER_DEMAND,
+                    active: false,
+                },
+            ));
+        }
+        BuildingType::OverseerCamera => {
+            // Spec 461: the camera component + real grid consumer.
+            entity.insert((
+                crate::layer1::panopticon::OverseerCamera::default(),
+                PowerConsumer {
+                    demand: crate::layer1::panopticon::CAMERA_POWER_DEMAND,
                     active: false,
                 },
             ));

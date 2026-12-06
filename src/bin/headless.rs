@@ -607,6 +607,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "monument" => handle_monument_command(world, &parts),
         "ghost" => handle_ghost_command(world, &parts),
         "bureau" => handle_bureau_command(world, &parts),
+        "panopticon" => handle_panopticon_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
@@ -4052,8 +4053,14 @@ fn print_stats(world: &mut World) {
     // Spec 460: bureau-of-redundancy census for STATS (panel: `bureau`).
     let (bureau_jobs, bureau_stalled, bureau_verified) =
         scale::layer1::bureau_of_redundancy::bureau_stats(world);
+    // Spec 461: panopticon census for STATS (panel: `panopticon`).
+    let (pano_cameras, pano_powered, pano_surveilled, pano_hidden) =
+        scale::layer1::panopticon::panopticon_stats(world);
+    let pano_losses = world
+        .get_resource::<scale::layer1::panopticon::PanopticonState>()
+        .map_or(0, |s| s.power_loss_events);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={}",
         tick,
         scenario,
         pops,
@@ -4378,7 +4385,12 @@ fn print_stats(world: &mut World) {
         ghost_divergence,
         bureau_jobs,
         bureau_stalled,
-        bureau_verified
+        bureau_verified,
+        pano_cameras,
+        pano_powered,
+        pano_surveilled,
+        pano_hidden,
+        pano_losses,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15542,6 +15554,120 @@ fn handle_heliumvine_command(world: &mut World, parts: &[&str]) {
     }
 }
 
+
+/// Spec 461 The Panopticon Morale: `panopticon` panel, `panopticon place`
+/// (debug placement + tech/cost bypass mirroring `ghost place`),
+/// `panopticon power on|off` (flip every camera's PowerConsumer —
+/// `off` is the power-loss playtest: hidden stress converts to real
+/// stress on the next tick).
+fn handle_panopticon_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::panopticon::{OverseerCamera, PanopticonState};
+    match parts.get(1).copied() {
+        Some("place") => {
+            {
+                use scale::layer1::tech::{Tech, TechState};
+                let mut tech = world.resource_mut::<TechState>();
+                tech.total_capacity = tech.total_capacity.max(200.0);
+                if !tech.is_unlocked(Tech::Electromagnetism) {
+                    tech.unlock(Tech::Electromagnetism);
+                }
+            }
+            {
+                let mut resources = world.resource_mut::<ColonyResources>();
+                resources.metal = resources.metal.max(500.0);
+            }
+            let mut placed_at: Option<(i32, i32)> = None;
+            'scan: for y in 18..=30 {
+                for x in 28..=52 {
+                    if scale::layer1::building::try_place_building(
+                        world,
+                        x,
+                        y,
+                        scale::layer1::building::BuildingType::OverseerCamera,
+                    ) {
+                        placed_at = Some((x, y));
+                        break 'scan;
+                    }
+                }
+            }
+            match placed_at {
+                Some((x, y)) => {
+                    // Power the camera so the playtest starts surveilled.
+                    let cams: Vec<Entity> = {
+                        let mut q = world.query_filtered::<Entity, With<OverseerCamera>>();
+                        q.iter(world).collect()
+                    };
+                    for cam in cams {
+                        if let Some(mut power) =
+                            world.get_mut::<scale::layer1::energy::PowerConsumer>(cam)
+                        {
+                            power.active = true;
+                        }
+                    }
+                    print_dashboard_panel(
+                        "PANOPTICON",
+                        &format!(
+                            "Overseer Camera placed at ({x}, {y}) and powered. Pops within {} tiles work at 120% while liberty/leisure drain at twice the rate and hidden stress builds. `panopticon power off` cuts it — watch hidden stress convert.",
+                            scale::layer1::panopticon::DEFAULT_CAMERA_RADIUS
+                        ),
+                        Some(comfy_table::Color::Red),
+                        None,
+                    );
+                }
+                None => print_dashboard_panel(
+                    "PANOPTICON",
+                    "No free tile found for an Overseer Camera.",
+                    Some(comfy_table::Color::Red),
+                    None,
+                ),
+            }
+        }
+        Some("power") => {
+            let on = parts.get(2).copied() == Some("on");
+            let cams: Vec<Entity> = {
+                let mut q = world.query_filtered::<Entity, With<OverseerCamera>>();
+                q.iter(world).collect()
+            };
+            let n = cams.len();
+            for cam in cams {
+                if let Some(mut power) =
+                    world.get_mut::<scale::layer1::energy::PowerConsumer>(cam)
+                {
+                    power.active = on;
+                }
+            }
+            print_dashboard_panel(
+                "PANOPTICON",
+                &format!(
+                    "Camera power {} ({n} camera(s)). {}",
+                    if on { "RESTORED" } else { "CUT" },
+                    if on {
+                        "Surveillance resumes."
+                    } else {
+                        scale::layer1::panopticon::POWER_LOSS_TEXT
+                    }
+                ),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        _ => {
+            let (cameras, powered, surveilled, hidden) =
+                scale::layer1::panopticon::panopticon_stats(world);
+            let (losses, converted) = world
+                .get_resource::<PanopticonState>()
+                .map_or((0, 0.0), |s| (s.power_loss_events, s.stress_converted));
+            print_dashboard_panel(
+                "PANOPTICON",
+                &format!(
+                    "Overseer Cameras: {cameras} ({powered} powered) | Surveilled pops: {surveilled} | Hidden stress outstanding: {hidden:.1} | Power-loss conversions: {losses} ({converted:.1} stress dumped into the breakdown lane)\nPlace: `panopticon place` | Power: `panopticon power on|off`"
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
 
 /// Spec 460 The Bureau of Redundancy: `bureau` panel, `bureau on|off`
 /// (toggle the Double-Verification edict on the real ColonyPolicies

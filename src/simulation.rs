@@ -485,6 +485,18 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 461 The Panopticon Morale: ensure components, apply the
+    // work-speed boost, drain surveilled needs / accumulate hidden
+    // stress, then convert hidden stress on camera power loss.
+    schedule.add_systems(
+        (
+            crate::layer1::panopticon::ensure_panopticon_components_system,
+            crate::layer1::panopticon::apply_panopticon_effect_system,
+            crate::layer1::panopticon::drain_surveilled_needs_system,
+            crate::layer1::panopticon::camera_power_loss_system,
+        )
+            .chain(),
+    );
     // Spec 290 The Phantom Shift: Fringe pops work a secret night shift
     // repairing damaged structures off the books, growing a shadow economy
     // when the colony backlog is critical.
@@ -959,6 +971,8 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<Events<crate::layer1::ghost_frequencies::DisasterWarningEvent>>();
     // Spec 460 The Bureau of Redundancy: ledger (first-tick pattern).
     world.init_resource::<crate::layer1::bureau_of_redundancy::BureauState>();
+    // Spec 461 The Panopticon Morale: ledger (first-tick pattern).
+    world.init_resource::<crate::layer1::panopticon::PanopticonState>();
     // Spec 445 The Heirloom Virus: trigger + ledger/reveal state, and
     // the breeding event bus (first-tick pattern — the inheritance
     // system reads it from tick one).

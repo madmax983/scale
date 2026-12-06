@@ -472,6 +472,11 @@ pub use helium_vine::*;
 pub mod monumental_ego;
 pub use monumental_ego::*;
 /// The Bureau of Redundancy (Spec 460).
+/// The Panopticon Morale (Spec 461).
+pub mod panopticon;
+pub use panopticon::{
+    panopticon_stats, OverseerCamera, PanopticonState, SurveillanceStress,
+};
 pub mod bureau_of_redundancy;
 pub use bureau_of_redundancy::{
     bureau_stats, BureauState, CriticalJob, CriticalJobKind,
