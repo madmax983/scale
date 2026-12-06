@@ -608,6 +608,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "ghost" => handle_ghost_command(world, &parts),
         "bureau" => handle_bureau_command(world, &parts),
         "panopticon" => handle_panopticon_command(world, &parts),
+        "zerog" => handle_zerog_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "vines" => handle_heliumvine_command(world, &parts),
         "stellarforge" => handle_stellarforge_command(world, &parts),
@@ -4059,8 +4060,11 @@ fn print_stats(world: &mut World) {
     let pano_losses = world
         .get_resource::<scale::layer1::panopticon::PanopticonState>()
         .map_or(0, |s| s.power_loss_events);
+    // Spec 462: zero-g sports census for STATS (panel: `zerog`).
+    let (zerog_arenas, zerog_matches, zerog_injuries, zerog_spectators) =
+        scale::layer1::social::zero_g_sports::zero_g_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={}",
         tick,
         scenario,
         pops,
@@ -4391,6 +4395,10 @@ fn print_stats(world: &mut World) {
         pano_surveilled,
         pano_hidden,
         pano_losses,
+        zerog_arenas,
+        zerog_matches,
+        zerog_injuries,
+        zerog_spectators,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15560,6 +15568,97 @@ fn handle_heliumvine_command(world: &mut World, parts: &[&str]) {
 /// `panopticon power on|off` (flip every camera's PowerConsumer —
 /// `off` is the power-loss playtest: hidden stress converts to real
 /// stress on the next tick).
+
+/// Spec 462 Zero-G Sports: `zerog` panel, `zerog place` (spawn an arena
+/// at the colony heart), `zerog match` (pair the first two living pops
+/// into a driftball match at the arena — resolves on the next tick).
+fn handle_zerog_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::social::zero_g_sports::{
+        PlayZeroGSportsAction, ZeroGArena, ZeroGSportsState,
+    };
+    match parts.get(1).copied() {
+        Some("place") => {
+            let pos = {
+                let mut q = world.query::<&scale::layer1::map::GridPosition>();
+                let positions: Vec<_> = q.iter(world).copied().collect();
+                if positions.is_empty() {
+                    scale::layer1::map::GridPosition { x: 40, y: 22 }
+                } else {
+                    positions[0]
+                }
+            };
+            world.spawn((ZeroGArena::default(), pos));
+            print_dashboard_panel(
+                "ZERO-G SPORTS",
+                &format!(
+                    "Zero-G Arena opened at ({}, {}). `zerog match` pairs two pops for driftball: winner +morale, loser takes injury and exhaustion.",
+                    pos.x, pos.y
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+        Some("match") => {
+            let arena = {
+                let mut q =
+                    world.query_filtered::<Entity, With<ZeroGArena>>();
+                q.iter(world).next()
+            };
+            match arena {
+                None => print_dashboard_panel(
+                    "ZERO-G SPORTS",
+                    "No Zero-G Arena yet — run `zerog place` first.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                ),
+                Some(arena) => {
+                    let pops: Vec<Entity> = {
+                        let mut q = world.query_filtered::<Entity, With<scale::layer1::pop::Pop>>();
+                        q.iter(world).take(2).collect()
+                    };
+                    if pops.len() < 2 {
+                        print_dashboard_panel(
+                            "ZERO-G SPORTS",
+                            "Need at least two pops for a driftball match.",
+                            Some(comfy_table::Color::Yellow),
+                            None,
+                        );
+                    } else {
+                        let (a, b) = (pops[0], pops[1]);
+                        world.entity_mut(a).insert(PlayZeroGSportsAction {
+                            target_arena: arena,
+                            opponent: Some(b),
+                        });
+                        world.entity_mut(b).insert(PlayZeroGSportsAction {
+                            target_arena: arena,
+                            opponent: Some(a),
+                        });
+                        print_dashboard_panel(
+                            "ZERO-G SPORTS",
+                            "Driftball match set! Tick once to resolve it — one pop takes the glory, the other takes the bruises.",
+                            Some(comfy_table::Color::Cyan),
+                            None,
+                        );
+                    }
+                }
+            }
+        }
+        _ => {
+            let (arenas, matches, injuries, spectators) =
+                scale::layer1::social::zero_g_sports::zero_g_stats(world);
+            let _ = world.get_resource::<ZeroGSportsState>();
+            print_dashboard_panel(
+                "ZERO-G SPORTS",
+                &format!(
+                    "Zero-G Arenas: {arenas} | Driftball matches: {matches} | Injuries: {injuries} | Spectator boosts: {spectators}\nPlace: `zerog place` | Match: `zerog match`"
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
 fn handle_panopticon_command(world: &mut World, parts: &[&str]) {
     use scale::layer1::panopticon::{OverseerCamera, PanopticonState};
     match parts.get(1).copied() {

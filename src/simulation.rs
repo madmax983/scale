@@ -497,6 +497,17 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 462 Zero-G Sports: the match system itself is registered
+    // in layer1::systems::execution (Execution set); here the spectator
+    // and chronicle lanes consume its match events. (Registering the
+    // match system twice resolved every pair twice per tick.)
+    schedule.add_systems(
+        (
+            crate::layer1::social::zero_g_sports::spectator_morale_system,
+            crate::layer1::social::zero_g_sports::sports_chronicle_system,
+        )
+            .chain(),
+    );
     // Spec 290 The Phantom Shift: Fringe pops work a secret night shift
     // repairing damaged structures off the books, growing a shadow economy
     // when the colony backlog is critical.
@@ -973,6 +984,9 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::bureau_of_redundancy::BureauState>();
     // Spec 461 The Panopticon Morale: ledger (first-tick pattern).
     world.init_resource::<crate::layer1::panopticon::PanopticonState>();
+    // Spec 462 Zero-G Sports: ledger + match event bus (first-tick pattern).
+    world.init_resource::<crate::layer1::social::zero_g_sports::ZeroGSportsState>();
+    world.init_resource::<Events<crate::layer1::social::zero_g_sports::SportsMatchEvent>>();
     // Spec 445 The Heirloom Virus: trigger + ledger/reveal state, and
     // the breeding event bus (first-tick pattern — the inheritance
     // system reads it from tick one).
