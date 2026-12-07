@@ -873,6 +873,20 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 464 (alternate) The Bureaucratic Language: administration
+    // grows with legislation -> High Speech activates at the threshold
+    // -> incomprehending pops are delayed -> exposure teaches the
+    // register -> the watch chronicles majority confusion.
+    schedule.add_systems(
+        (
+            crate::layer1::administration::bureaucratic_language::administration_growth_system,
+            crate::layer1::administration::bureaucratic_language::high_speech_activation_system,
+            crate::layer1::administration::bureaucratic_language::translate_instruction_system,
+            crate::layer1::administration::bureaucratic_language::work_delay_learning_system,
+            crate::layer1::administration::bureaucratic_language::high_speech_watch_system,
+        )
+            .chain(),
+    );
     // Spec 439 The Subterranean Sea: discovery -> flooding -> seep ->
     // pump sync/harvest -> predator emergence.
     schedule.add_systems(
@@ -1016,6 +1030,11 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::biology::heirloom_virus::HeirloomVirusState>();
     world.init_resource::<Events<crate::layer1::pop::ReproductionEvent>>();
     world.init_resource::<crate::layer1::administration::bureaucratic_schism::BureaucraticSchismState>();
+    // Spec 464 (alternate) The Bureaucratic Language: level + derived
+    // enable flag + ledger (first-tick pattern).
+    world.init_resource::<crate::layer1::administration::bureaucratic_language::AdministrationLevel>();
+    world.init_resource::<crate::layer1::administration::bureaucratic_language::HighSpeechEnabled>();
+    world.init_resource::<crate::layer1::administration::bureaucratic_language::BureaucraticLanguageState>();
     world.init_resource::<crate::layer1::subterranean_sea::SubterraneanSeaState>();
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
     world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();

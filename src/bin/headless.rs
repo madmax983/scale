@@ -608,6 +608,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "ghost" => handle_ghost_command(world, &parts),
         "bureau" => handle_bureau_command(world, &parts),
         "panopticon" => handle_panopticon_command(world, &parts),
+        "highspeech" => handle_highspeech_command(world, &parts),
         "zerog" => handle_zerog_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "biotransit" => handle_biotransit_command(world, &parts),
@@ -4072,8 +4073,11 @@ fn print_stats(world: &mut World) {
     // Spec 463: biological-transit census for STATS (panel: `biotransit`).
     let (biotransit_networks, biotransit_nodes, biotransit_throughput, biotransit_diseased, biotransit_transferred, biotransit_pathogens) =
         scale::layer1::logistics::biological_transit::biological_transit_stats(world);
+    // Spec 464 (alternate): bureaucratic-language census for STATS (panel: `highspeech`).
+    let (hs_enabled, hs_level, hs_delayed, hs_fluent, hs_bureaucrats) =
+        scale::layer1::administration::bureaucratic_language::high_speech_census(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={}",
         tick,
         scenario,
         pops,
@@ -4415,6 +4419,11 @@ fn print_stats(world: &mut World) {
         biotransit_diseased,
         biotransit_transferred,
         biotransit_pathogens,
+        u8::from(hs_enabled),
+        hs_level,
+        hs_delayed,
+        hs_fluent,
+        hs_bureaucrats,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15909,6 +15918,66 @@ fn handle_panopticon_command(world: &mut World, parts: &[&str]) {
 /// critical job performed by a real pop, no verifier), and
 /// `bureau verify` (assign a distinct second pop as verifier to every
 /// waiting job — the manual form of the auto-assign system).
+/// Spec 464 (alternate): Bureaucratic Language controls (headless `highspeech`).
+fn handle_highspeech_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::administration::bureaucratic_language::{
+        high_speech_census, AdministrationLevel, BureaucraticLanguageState, HighSpeechEnabled,
+        HIGH_SPEECH_MATURE_LEVEL,
+    };
+    world.init_resource::<AdministrationLevel>();
+    world.init_resource::<HighSpeechEnabled>();
+    world.init_resource::<BureaucraticLanguageState>();
+    match parts.get(1).copied() {
+        Some("on") => {
+            world.resource_mut::<AdministrationLevel>().0 = HIGH_SPEECH_MATURE_LEVEL;
+            print_dashboard_panel(
+                "HIGHSPEECH",
+                &format!(
+                    "Administration level set to {HIGH_SPEECH_MATURE_LEVEL}. High Speech takes force on the next tick: pops who cannot parse it will work under a WorkDelay until they learn the register."
+                ),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("off") => {
+            world.resource_mut::<AdministrationLevel>().0 = 0;
+            print_dashboard_panel(
+                "HIGHSPEECH",
+                "Administration level set to 0. High Speech lapses on the next tick and outstanding WorkDelays clear.",
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("level") => {
+            let n: u32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
+            world.resource_mut::<AdministrationLevel>().0 = n;
+            print_dashboard_panel(
+                "HIGHSPEECH",
+                &format!("Administration level set to {n}."),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        _ => {
+            let (enabled, level, delayed, fluent, bureaucrats) = high_speech_census(world);
+            let (activations, learned, peak) = world
+                .get_resource::<BureaucraticLanguageState>()
+                .map_or((0, 0, 0), |s| (s.activations, s.pops_learned, s.peak_delayed));
+            print_dashboard_panel(
+                "HIGHSPEECH",
+                &format!(
+                    "High Speech: {} | Administration level: {level} (adopts at {}) | Education required: {} | Delayed pops: {delayed} (peak {peak}) | Fluent by exposure: {fluent} (learned {learned}) | Bureaucrats: {bureaucrats} | Adoptions: {activations}\nSet: `highspeech on|off` | `highspeech level <n>`",
+                    if enabled { "IN FORCE" } else { "not in force" },
+                    scale::layer1::administration::bureaucratic_language::HIGH_SPEECH_ADMIN_THRESHOLD,
+                    scale::layer1::administration::bureaucratic_language::required_education(level),
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
 fn handle_bureau_command(world: &mut World, parts: &[&str]) {
     use scale::layer1::administration::edicts::{ColonyPolicies, Policy};
     use scale::layer1::bureau_of_redundancy::{BureauState, CriticalJob, CriticalJobKind};

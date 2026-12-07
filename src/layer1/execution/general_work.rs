@@ -126,6 +126,7 @@ struct WorkerQuery {
     cryo: Option<&'static crate::layer1::cryo_shock::CryoShock>,
     dilated: Option<&'static crate::layer1::tech::event_horizon_tap::InTimeDilation>,
     ostracized: Option<&'static crate::layer1::social::grievances::Ostracized>,
+    work_delay: Option<&'static crate::layer1::administration::bureaucratic_language::WorkDelay>,
     on_strike: Has<crate::layer1::culture::memorial_revolt::OnStrike>,
     nostalgia_infected: Has<crate::layer1::social::nostalgia_plague::NostalgiaInfection>,
     mundane_member: Option<&'static crate::layer1::social::mundane_cult::MundaneCultMember>,
@@ -212,6 +213,10 @@ fn collect_workers_by_target(
             // dilation multiplier (10%) — same seam pattern as cryo.
             let dilation_mod =
                 crate::layer1::tech::event_horizon_tap::dilation_work_multiplier(item.dilated);
+            // Spec 464 (alternate): pops who cannot parse High Speech
+            // orders work at their WorkDelay multiplier — same seam
+            // pattern as cryo (413) and dilation (452).
+            let delay_mod = crate::layer1::administration::bureaucratic_language::work_delay_multiplier(item.work_delay);
 
             (
                 item.mt.target_entity,
@@ -227,7 +232,8 @@ fn collect_workers_by_target(
                         * nostalgia_mod
                         * cult_mod
                         * cryo_mod
-                        * dilation_mod,
+                        * dilation_mod
+                        * delay_mod,
                     job: item.job.copied(),
                     dialect: item.dialect.copied().unwrap_or_default(),
                     linguistics: item.linguistics.cloned().unwrap_or_default(),

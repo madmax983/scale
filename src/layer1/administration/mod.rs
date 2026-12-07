@@ -32,6 +32,9 @@ pub use bureaucratic_redlining::*;
 pub mod bureaucratic_black_hole;
 pub use bureaucratic_black_hole::*;
 pub mod bureaucratic_schism;
+/// Spec 464 (alternate): The Bureaucratic Language — High Speech.
+pub mod bureaucratic_language;
+pub use bureaucratic_language::*;
 pub mod feral_administration;
 pub use feral_administration::*;
 pub mod sentient_bureaucracy;
