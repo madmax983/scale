@@ -1728,6 +1728,7 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<DetectionRisk>();
 
     world.init_resource::<crate::layer2::phantom::EmpireAutomationState>();
+    world.init_resource::<crate::layer2::phantom::PhantomState>();
     world.init_resource::<Events<crate::layer2::trade::blockade::TradeShipArrivalEvent>>();
     world.init_resource::<Events<crate::layer2::trade::routes::SentientTollDemandEvent>>();
     world.init_resource::<Events<crate::layer2::trade::routes::TradeRouteExecutedEvent>>();
@@ -2730,11 +2731,18 @@ fn register_simulation_extended_systems(schedule: &mut Schedule) {
             .after(crate::layer3::diplomacy::galactic_games::resolve_galactic_games_system),
     ));
 
+    // Spec 466 Phantom Sub-Routines: buildup accrual (automated
+    // network + Layer 1 scrapcode) -> threshold spawns -> ghost
+    // fleets burn fuel and disband.
     schedule.add_systems((
+        crate::layer2::phantom::automation_buildup_system,
         crate::layer2::phantom::check_scrapcode_threshold_system
-            .after(crate::layer1::scrapcode::scrapcode_decay_system),
+            .after(crate::layer1::scrapcode::scrapcode_decay_system)
+            .after(crate::layer2::phantom::automation_buildup_system),
         crate::layer2::phantom::spawn_ghost_fleet_system
             .after(crate::layer2::phantom::check_scrapcode_threshold_system),
+        crate::layer2::phantom::ghost_fleet_lifecycle_system
+            .after(crate::layer2::phantom::spawn_ghost_fleet_system),
     ));
 
     schedule.add_systems((
@@ -3189,6 +3197,7 @@ mod tests {
             .init_resource::<Events<crate::layer1::nature::biosphere_empathy::FloraDamagedEvent>>();
         world.init_resource::<Events<crate::layer1::nature::long_night::StartLongNightEvent>>();
         world.init_resource::<crate::layer2::phantom::EmpireAutomationState>();
+    world.init_resource::<crate::layer2::phantom::PhantomState>();
         world.init_resource::<Events<crate::layer2::trade::blockade::TradeShipArrivalEvent>>();
         world.init_resource::<Events<crate::layer2::trade::routes::SentientTollDemandEvent>>();
         world.init_resource::<Events<crate::layer2::trade::routes::TradeRouteExecutedEvent>>();

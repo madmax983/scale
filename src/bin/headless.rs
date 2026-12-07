@@ -610,6 +610,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "panopticon" => handle_panopticon_command(world, &parts),
         "highspeech" => handle_highspeech_command(world, &parts),
         "machinecult" => handle_machinecult_command(world, &parts),
+        "ghostfleet" => handle_ghostfleet_command(world, &parts),
         "zerog" => handle_zerog_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "biotransit" => handle_biotransit_command(world, &parts),
@@ -4080,8 +4081,11 @@ fn print_stats(world: &mut World) {
     // Spec 465: forgotten-machine census for STATS (panel: `machinecult`).
     let (fm_quirks, fm_cultists, fm_sabotages, fm_offerings) =
         scale::layer1::tech::forgotten_machine::forgotten_machine_census(world);
+    // Spec 466: phantom sub-routine census for STATS (panel: `ghostfleet`).
+    let (ghostfleets, ghost_buildup, ghost_spawned, ghost_scuttled, ghost_expired) =
+        scale::layer2::phantom::ghost_fleet_census(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={}",
         tick,
         scenario,
         pops,
@@ -4432,6 +4436,11 @@ fn print_stats(world: &mut World) {
         fm_cultists,
         fm_sabotages,
         fm_offerings,
+        ghostfleets,
+        ghost_buildup,
+        ghost_spawned,
+        ghost_scuttled,
+        ghost_expired,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -21606,6 +21615,78 @@ fn handle_monument_command(world: &mut World, parts: &[&str]) {
                 &format!(
                     "Leader: {leader_state}\nMegalomaniacs={mega} edict_active={edict} civil_war={war} (faction: {war_faction}) monuments={standing} complete={done} diplomacy_boost={boost} shadowed_pops={shadowed}\nCommands: `monument leader` | `monument build [x] [y]` | `monument refuse`"
                 ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+/// Spec 466: Phantom Sub-Routines controls (headless `ghostfleet`).
+/// `ghostfleet` panel | `ghostfleet spawn` | `ghostfleet defrag` |
+/// `ghostfleet scuttle` | `ghostfleet buildup <n>`.
+fn handle_ghostfleet_command(world: &mut World, parts: &[&str]) {
+    use scale::layer2::phantom::{
+        defragment_empire, force_spawn_ghost_fleet, ghost_fleet_census,
+        phantom_subroutine_status_label, scuttle_all_ghost_fleets, set_scrapcode_buildup,
+        FleetOrders, GhostFleet,
+    };
+    world.init_resource::<scale::layer2::phantom::PhantomState>();
+    world.init_resource::<scale::layer2::phantom::EmpireAutomationState>();
+    match parts.get(1).copied() {
+        Some("spawn") => {
+            let e = force_spawn_ghost_fleet(world);
+            let order = world.get::<FleetOrders>(e).map(|o| o.describe()).unwrap_or_default();
+            print_dashboard_panel(
+                "GHOSTFLEET",
+                &format!("A ghost fleet has lifted on phantom orders: {order}. It will burn its fuel ledger and disband, unless you scuttle it first."),
+                Some(comfy_table::Color::Yellow),
+                None,
+            );
+        }
+        Some("defrag") | Some("defragment") => {
+            let cleared = defragment_empire(world);
+            let (_, buildup, _, _, _) = ghost_fleet_census(world);
+            print_dashboard_panel(
+                "GHOSTFLEET",
+                &format!("Defragmentation {}: scrapcode buildup is now {buildup:.1}. Ghost fleets already loose are unaffected -- scuttle or outlast them.", if cleared { "complete" } else { "found nothing to clear" }),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("scuttle") => {
+            let n = scuttle_all_ghost_fleets(world);
+            print_dashboard_panel(
+                "GHOSTFLEET",
+                &format!("Scuttled {n} ghost fleet(s). The phantom orders die with their ships."),
+                Some(comfy_table::Color::Green),
+                None,
+            );
+        }
+        Some("buildup") => {
+            if let Some(v) = parts.get(2).and_then(|v| v.parse::<f32>().ok()) {
+                set_scrapcode_buildup(world, v);
+                print_dashboard_panel(
+                    "GHOSTFLEET",
+                    &format!("Scrapcode buildup set to {v:.1}. Past 100.0, phantom sub-routines start lifting ghost fleets."),
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+            } else {
+                println!("Usage: ghostfleet buildup <n>");
+            }
+        }
+        _ => {
+            let status = phantom_subroutine_status_label(world);
+            let mut lines = String::new();
+            let mut q = world.query::<(&FleetOrders, &GhostFleet)>();
+            for (orders, ghost) in q.iter(world) {
+                lines.push_str(&format!("\n- fuel={} order: {}", ghost.fuel, orders.describe()));
+            }
+            if lines.is_empty() { lines = "\n- none loose".to_string(); }
+            print_dashboard_panel(
+                "GHOSTFLEET",
+                &format!("Phantom sub-routines: {status}{lines}\nCommands: `ghostfleet spawn`, `ghostfleet defrag`, `ghostfleet scuttle`, `ghostfleet buildup <n>`"),
                 Some(comfy_table::Color::Cyan),
                 None,
             );
