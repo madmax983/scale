@@ -223,6 +223,12 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 467 Psychic Background Radiation: the Layer 2 driver
+    // advances the background level (nebula-passage cycle) that the
+    // Layer 1 psychic system and housing sleep efficiency read.
+    schedule.add_systems(
+        crate::layer2::environment::psychic_background_driver_system,
+    );
     // Spec 383 Diplomatic Marriage: marry off a high-status / high-skill
     // pop to a foreign faction — the pop departs, the faction allies.
     schedule.add_systems(
@@ -1540,6 +1546,10 @@ fn init_simulation_resources(world: &mut World) {
     // pattern - the temperature system reads the ledger on tick one).
     world.init_resource::<crate::layer2::albedo_mining::AlbedoState>();
     world.init_resource::<Events<crate::layer2::albedo_mining::MineIceRingEvent>>();
+    // Spec 467 Psychic Background Radiation: background level
+    // (first-tick pattern — the Layer 1 psychic system and the
+    // housing sleep-efficiency factor read it from tick one).
+    world.init_resource::<crate::layer2::environment::PsychicBackground>();
     // Spec 401 Asteroid Redirect: ledger + director + event bus
     // (first-tick pattern — the redirect systems read these on tick one).
     world.init_resource::<crate::layer2::asteroid_redirect::AsteroidRedirectState>();

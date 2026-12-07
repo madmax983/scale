@@ -94,7 +94,14 @@ pub fn restore_rest_in_housing_system(
     mut needs_query: Query<&mut Needs>,
     zone_grid: Option<Res<crate::layer1::zone::ZoneGrid>>,
     noise_map: Option<Res<crate::layer1::acoustic::NoiseMap>>,
+    psychic_background: Option<Res<crate::layer2::environment::PsychicBackground>>,
 ) {
+    // Spec 467: psychic background radiation degrades sleep
+    // efficiency — under a screaming sky, housing restores less
+    // rest per tick (composed like the zone/noise factors).
+    let psychic_efficiency = psychic_background.as_ref().map_or(1.0, |bg| {
+        crate::layer2::environment::psychic_sleep_efficiency(bg.intensity)
+    });
     for (housing, building, pos) in &housing_query {
         let zone_bonus = zone_grid.as_ref().map_or(0.0, |grid| {
             let zone = grid.get(pos.x, pos.y);
@@ -107,7 +114,10 @@ pub fn restore_rest_in_housing_system(
 
         for &resident in &housing.residents {
             if let Ok(mut needs) = needs_query.get_mut(resident) {
-                let amount = REST_RESTORE_PER_TICK * (1.0 + zone_bonus) * (1.0 - noise_penalty);
+                let amount = REST_RESTORE_PER_TICK
+                    * (1.0 + zone_bonus)
+                    * (1.0 - noise_penalty)
+                    * psychic_efficiency;
                 needs.rest = (needs.rest + amount).min(1.0);
             }
         }
@@ -394,6 +404,51 @@ mod tests {
         assert!(
             (needs.rest - 0.56).abs() < f32::EPSILON,
             "Expected 0.56 (0.5 + 0.06), got {}",
+            needs.rest
+        );
+    }
+
+    #[test]
+    fn test_restore_rest_psychic_background_halves_sleep_efficiency() {
+        // Spec 467: at intensity 1.0 the psychic efficiency factor is
+        // 0.5, so a resident gains half the usual rest per tick.
+        let mut world = World::new();
+        let bg = crate::layer2::environment::PsychicBackground {
+            intensity: 1.0,
+            ..Default::default()
+        };
+        world.insert_resource(bg);
+
+        let pop = world
+            .spawn((
+                Pop,
+                Needs {
+                    rest: 0.5,
+                    ..Default::default()
+                },
+            ))
+            .id();
+
+        world.spawn((
+            Housing {
+                capacity: 1,
+                residents: vec![pop],
+            },
+            Building {
+                building_type: BuildingType::Housing,
+            },
+            GridPosition { x: 0, y: 0 },
+        ));
+
+        world
+            .run_system_once(restore_rest_in_housing_system)
+            .unwrap();
+        let needs = world.get::<Needs>(pop).unwrap();
+
+        // 0.5 + 0.05 * 0.5 = 0.525 (vs 0.55 in quiet space).
+        assert!(
+            (needs.rest - 0.525).abs() < f32::EPSILON,
+            "Expected 0.525 under a screaming sky, got {}",
             needs.rest
         );
     }
