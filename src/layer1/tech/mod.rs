@@ -839,6 +839,9 @@ pub mod posthumous_work_shift;
 
 pub mod rogue_automation_cults;
 
+/// The Cult of the Forgotten Machine (Spec 465).
+pub mod forgotten_machine;
+
 pub mod living_archive;
 pub mod symbiotic_data_weavers;
 pub mod symbiotic_habitation;

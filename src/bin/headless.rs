@@ -609,6 +609,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "bureau" => handle_bureau_command(world, &parts),
         "panopticon" => handle_panopticon_command(world, &parts),
         "highspeech" => handle_highspeech_command(world, &parts),
+        "machinecult" => handle_machinecult_command(world, &parts),
         "zerog" => handle_zerog_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "biotransit" => handle_biotransit_command(world, &parts),
@@ -4076,8 +4077,11 @@ fn print_stats(world: &mut World) {
     // Spec 464 (alternate): bureaucratic-language census for STATS (panel: `highspeech`).
     let (hs_enabled, hs_level, hs_delayed, hs_fluent, hs_bureaucrats) =
         scale::layer1::administration::bureaucratic_language::high_speech_census(world);
+    // Spec 465: forgotten-machine census for STATS (panel: `machinecult`).
+    let (fm_quirks, fm_cultists, fm_sabotages, fm_offerings) =
+        scale::layer1::tech::forgotten_machine::forgotten_machine_census(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={}",
         tick,
         scenario,
         pops,
@@ -4424,6 +4428,10 @@ fn print_stats(world: &mut World) {
         hs_delayed,
         hs_fluent,
         hs_bureaucrats,
+        fm_quirks,
+        fm_cultists,
+        fm_sabotages,
+        fm_offerings,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -15970,6 +15978,150 @@ fn handle_highspeech_command(world: &mut World, parts: &[&str]) {
                     if enabled { "IN FORCE" } else { "not in force" },
                     scale::layer1::administration::bureaucratic_language::HIGH_SPEECH_ADMIN_THRESHOLD,
                     scale::layer1::administration::bureaucratic_language::required_education(level),
+                ),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+/// Spec 465: Cult of the Forgotten Machine controls (headless `machinecult`).
+fn handle_machinecult_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::tech::forgotten_machine::{
+        forgotten_machine_census, Cultist, ForgottenMachineState, MachineMaintenance,
+        MachineQuirk, QuirkKind, QUIRK_DEBT_THRESHOLD,
+    };
+    world.init_resource::<ForgottenMachineState>();
+    match parts.get(1).copied() {
+        Some("neglect") => {
+            // Damage the first building and load it with maintenance
+            // debt so a quirk forms on the next tick.
+            let target = {
+                let mut q = world.query::<(bevy_ecs::entity::Entity, &scale::layer1::building::Building)>();
+                let mut first: Option<bevy_ecs::entity::Entity> = None;
+                let mut chosen: Option<bevy_ecs::entity::Entity> = None;
+                for (entity, building) in q.iter(world) {
+                    if first.is_none() {
+                        first = Some(entity);
+                    }
+                    if scale::layer1::tech::forgotten_machine::is_complex_machinery(building.building_type) {
+                        chosen = Some(entity);
+                        break;
+                    }
+                }
+                chosen.or(first)
+            };
+            if let Some(entity) = target {
+                if let Some(mut structure) = world.get_mut::<scale::layer1::structure::Structure>(entity) {
+                    structure.current_hp = (structure.max_hp * 0.4).max(1.0);
+                }
+                world.entity_mut(entity).insert(MachineMaintenance {
+                    debt: QUIRK_DEBT_THRESHOLD + 50.0,
+                    ticks_unmaintained: 200,
+                });
+                print_dashboard_panel(
+                    "MACHINECULT",
+                    "A machine has been left damaged and forgotten, its maintenance debt far past the quirk threshold. Run `tick` and watch for the quirk — and for who starts listening to it.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+            } else {
+                print_dashboard_panel(
+                    "MACHINECULT",
+                    "No building exists to neglect yet.",
+                    Some(comfy_table::Color::Red),
+                    None,
+                );
+            }
+        }
+        Some("quirk") => {
+            let target = {
+                let mut q = world.query::<(bevy_ecs::entity::Entity, &scale::layer1::building::Building)>();
+                let mut first: Option<bevy_ecs::entity::Entity> = None;
+                let mut chosen: Option<bevy_ecs::entity::Entity> = None;
+                for (entity, building) in q.iter(world) {
+                    if first.is_none() {
+                        first = Some(entity);
+                    }
+                    if scale::layer1::tech::forgotten_machine::is_complex_machinery(building.building_type) {
+                        chosen = Some(entity);
+                        break;
+                    }
+                }
+                chosen.or(first)
+            };
+            if let Some(entity) = target {
+                world.entity_mut(entity).insert((
+                    MachineMaintenance {
+                        debt: QUIRK_DEBT_THRESHOLD + 50.0,
+                        ticks_unmaintained: 200,
+                    },
+                    MachineQuirk {
+                        kind: QuirkKind::TheHum,
+                    },
+                ));
+                print_dashboard_panel(
+                    "MACHINECULT",
+                    "A machine now hums at the edge of hearing. Nearby pops will start listening on the next ticks; the susceptible will not stay mechanics for long.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+            } else {
+                print_dashboard_panel(
+                    "MACHINECULT",
+                    "No building exists to give a quirk yet.",
+                    Some(comfy_table::Color::Red),
+                    None,
+                );
+            }
+        }
+        Some("convert") => {
+            let machine = {
+                let mut q = world.query_filtered::<bevy_ecs::entity::Entity, bevy_ecs::query::With<MachineQuirk>>();
+                q.iter(world).next()
+            };
+            let pop = {
+                let mut q = world.query_filtered::<bevy_ecs::entity::Entity, bevy_ecs::query::With<scale::layer1::pop::Pop>>();
+                q.iter(world).next()
+            };
+            if let (Some(machine), Some(pop)) = (machine, pop) {
+                world.entity_mut(pop).insert(Cultist {
+                    target_machine: machine,
+                });
+                print_dashboard_panel(
+                    "MACHINECULT",
+                    "A pop has heard the machine's quirk as a mandate and joined its keepers. Watch for sabotaged repairs and offerings leaving the stockpile.",
+                    Some(comfy_table::Color::Yellow),
+                    None,
+                );
+            } else {
+                print_dashboard_panel(
+                    "MACHINECULT",
+                    "Conversion needs a quirky machine (`machinecult quirk`) and at least one pop.",
+                    Some(comfy_table::Color::Red),
+                    None,
+                );
+            }
+        }
+        _ => {
+            let (quirks, cultists, sabotages, offerings) = forgotten_machine_census(world);
+            let (quirks_formed, cults_formed, conversions, resistances, offered_metal, offered_food) = world
+                .get_resource::<ForgottenMachineState>()
+                .map_or((0, 0, 0, 0, 0.0, 0.0), |s| {
+                    (
+                        s.quirks_formed,
+                        s.cults_formed,
+                        s.conversions,
+                        s.resistances,
+                        s.offerings_metal,
+                        s.offerings_food,
+                    )
+                });
+            print_dashboard_panel(
+                "MACHINECULT",
+                &format!(
+                    "Forgotten Machine cult: quirky machines: {quirks} (formed {quirks_formed}) | Cultists: {cultists} (conversions {conversions}, cults formed {cults_formed}, resisted rolls {resistances}) | Sabotaged repairs: {sabotages} | Offerings: {offerings} (metal {offered_metal:.1}, food {offered_food:.1})\nSeed one: `machinecult neglect` | `machinecult quirk` | `machinecult convert`"
                 ),
                 Some(comfy_table::Color::Cyan),
                 None,

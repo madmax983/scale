@@ -887,6 +887,21 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 465 The Cult of the Forgotten Machine: maintenance
+    // tracking -> neglect accrues debt -> quirks form -> nearby pops
+    // convert -> cultists sabotage repairs -> offerings drain the
+    // stockpile.
+    schedule.add_systems(
+        (
+            crate::layer1::tech::forgotten_machine::attach_maintenance_system,
+            crate::layer1::tech::forgotten_machine::machine_neglect_system,
+            crate::layer1::tech::forgotten_machine::generate_machine_quirks_system,
+            crate::layer1::tech::forgotten_machine::form_machine_cult_system,
+            crate::layer1::tech::forgotten_machine::cult_sabotage_system,
+            crate::layer1::tech::forgotten_machine::cult_offering_system,
+        )
+            .chain(),
+    );
     // Spec 439 The Subterranean Sea: discovery -> flooding -> seep ->
     // pump sync/harvest -> predator emergence.
     schedule.add_systems(
@@ -1035,6 +1050,9 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::administration::bureaucratic_language::AdministrationLevel>();
     world.init_resource::<crate::layer1::administration::bureaucratic_language::HighSpeechEnabled>();
     world.init_resource::<crate::layer1::administration::bureaucratic_language::BureaucraticLanguageState>();
+    // Spec 465 The Cult of the Forgotten Machine: ledger + sabotage bus.
+    world.init_resource::<crate::layer1::tech::forgotten_machine::ForgottenMachineState>();
+    world.init_resource::<Events<crate::layer1::tech::forgotten_machine::CultSabotageEvent>>();
     world.init_resource::<crate::layer1::subterranean_sea::SubterraneanSeaState>();
     // Spec 438 Atmospheric Harvesting Tethers: ledger + kinetic event bus.
     world.init_resource::<crate::layer2::atmospheric_tethers::TetherState>();
