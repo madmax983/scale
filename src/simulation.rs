@@ -239,6 +239,24 @@ pub fn build_simulation_schedule() -> Schedule {
         update_event_buffer::<crate::layer3::diplomacy::diplomatic_marriage::MarriedOffEvent>,
         update_event_buffer::<crate::layer3::diplomacy::diplomatic_marriage::MarriageRefusedEvent>,
     ));
+    // Spec 469 Galactic Council: ballot -> breach/compliance -> defiance,
+    // chained so a resolution adopted this tick binds this tick's breach
+    // reports, and defiance lands before enforcement (which runs later
+    // in the Layer 3 tuple) hardens its sanctions.
+    schedule.add_systems(
+        (
+            crate::layer3::council::council_ballot_system,
+            crate::layer3::council::council_breach_system,
+            crate::layer3::council::defy_council_system,
+        )
+            .chain(),
+    );
+    schedule.add_systems((
+        update_event_buffer::<crate::layer3::council::ProposeResolutionEvent>,
+        update_event_buffer::<crate::layer3::council::CouncilBreachEvent>,
+        update_event_buffer::<crate::layer3::council::CouncilComplianceEvent>,
+        update_event_buffer::<crate::layer3::council::DefyCouncilEvent>,
+    ));
     // Spec 396 Trade Contracts: offer -> deliver -> deadline, chained
     // so a contract offered this tick can be delivered next tick and a
     // delivery on the deadline tick lands before the failure check.
@@ -1878,6 +1896,13 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::law::penal::ColonyInventory>();
     world.init_resource::<crate::layer1::law::penal::PenalLedger>();
     world.init_resource::<crate::layer3::council::GalacticCouncil>();
+    // Spec 469: council ledger + ballot/breach/defiance event buses
+    // (first-tick pattern — the council systems read these on tick one).
+    world.init_resource::<crate::layer3::council::CouncilLedger>();
+    world.init_resource::<Events<crate::layer3::council::ProposeResolutionEvent>>();
+    world.init_resource::<Events<crate::layer3::council::CouncilBreachEvent>>();
+    world.init_resource::<Events<crate::layer3::council::CouncilComplianceEvent>>();
+    world.init_resource::<Events<crate::layer3::council::DefyCouncilEvent>>();
     world.init_resource::<crate::layer2::syzygy::SyzygyCycle>();
     world.init_resource::<crate::layer2::syzygy::PlanetaryGravity>();
     world.init_resource::<crate::layer2::syzygy::TidalForce>();
