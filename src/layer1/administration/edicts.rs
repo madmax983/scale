@@ -350,6 +350,7 @@ pub fn parse_edict(name: &str) -> Option<Policy> {
         "martial_law" | "martiallaw" | "martial" => Some(Policy::MartialLaw),
         "night_shifts" | "nightshifts" | "night_shift" | "nightshift" => Some(Policy::NightShifts),
         "mandatory_work" | "mandatorywork" => Some(Policy::MandatoryWork),
+        "organ_harvesting" | "mandatory_organ_harvesting" | "organharvesting" => Some(Policy::MandatoryOrganHarvesting),
         "mandatory_leisure" | "mandatoryleisure" => Some(Policy::MandatoryLeisure),
         _ => None,
     }
@@ -365,6 +366,7 @@ pub fn edict_short_name(policy: Policy) -> &'static str {
         Policy::MartialLaw => "martial_law",
         Policy::NightShifts => "night_shifts",
         Policy::MandatoryWork => "mandatory_work",
+        Policy::MandatoryOrganHarvesting => "organ_harvesting",
         Policy::MandatoryLeisure => "mandatory_leisure",
         _ => "other",
     }

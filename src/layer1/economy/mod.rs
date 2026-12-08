@@ -324,6 +324,8 @@ pub mod inflation;
 pub mod recall;
 pub mod artifact_market;
 pub mod organ_market;
+/// Spec 471: edict organ trade, permanent horror, Layer 3 embargo.
+pub mod organ_trade;
 /// Galactic insurance & fraud (spec 364).
 pub mod insurance;
 pub use inflation::*;

@@ -1012,6 +1012,19 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 471 The Organ Trade: edict-driven corpse/prisoner processing
+    // (no extractor required), permanent horror, pacifist embargo, and
+    // Layer 3 premium sales. Separate add_systems: tuple caps.
+    schedule.add_systems(
+        (
+            crate::layer1::economy::organ_trade::process_edict_corpse_organs_system,
+            crate::layer1::economy::organ_trade::process_prisoner_organs_system,
+            crate::layer1::economy::organ_trade::apply_edict_harvest_horror_system,
+            crate::layer1::economy::organ_trade::organ_trade_embargo_system,
+            crate::layer1::economy::organ_trade::sell_vital_organs_system,
+        )
+            .chain(),
+    );
     // Spec 426 The Archive of Regret: atrocities are recorded into the
     // Archive, the guilt aura is re-summed, Knowledge accrues from the
     // record, and the persistent "Guilty Conscience" modifier is
@@ -1262,6 +1275,12 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_market::HarvestLivingEvent>>();
     world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_market::SellOrgansEvent>>();
     world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_market::TransplantOrganEvent>>();
+    // Spec 471 The Organ Trade: ledger + edict-harvest/prisoner/sale/embargo events.
+    world.init_resource::<crate::layer1::economy::organ_trade::OrganTradeLedger>();
+    world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_trade::EdictOrganHarvestedEvent>>();
+    world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_trade::HarvestPrisonerEvent>>();
+    world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_trade::SellVitalOrgansEvent>>();
+    world.init_resource::<bevy_ecs::event::Events<crate::layer1::economy::organ_trade::OrganTradeEmbargoEvent>>();
     world.init_resource::<bevy_ecs::event::Events<crate::layer1::tech::temporal_smuggling::OpenRiftEvent>>();
     world.init_resource::<bevy_ecs::event::Events<crate::layer1::tech::temporal_smuggling::PayTemporalDebtEvent>>();
     world.init_resource::<bevy_ecs::event::Events<crate::layer1::tech::temporal_smuggling::ParadoxEvent>>();
