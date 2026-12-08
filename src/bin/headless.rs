@@ -612,6 +612,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "machinecult" => handle_machinecult_command(world, &parts),
         "ghostfleet" => handle_ghostfleet_command(world, &parts),
         "psychic" => handle_psychic_command(world, &parts),
+        "escape" => handle_escape_command(world, &parts),
         "zerog" => handle_zerog_command(world, &parts),
         "mycelial" => handle_mycelial_command(world, &parts),
         "biotransit" => handle_biotransit_command(world, &parts),
@@ -4088,8 +4089,12 @@ fn print_stats(world: &mut World) {
     // Spec 467: psychic background census for STATS (panel: `psychic`).
     let (psychic_intensity, psychic_passage) =
         scale::layer2::environment::psychic_stats(world);
+    // Spec 468: escape-velocity census for STATS (panel: `escape`):
+    // escape=<gravity G>/<launches>/<fuel spent>.
+    let (escape_g, escape_launches, escape_fuel_spent) =
+        scale::layer2::trade::escape_velocity::escape_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={} psychic={:.2} psychic_passage={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={} psychic={:.2} psychic_passage={} escape={:.2}/{}/{:.0}",
         tick,
         scenario,
         pops,
@@ -4447,6 +4452,9 @@ fn print_stats(world: &mut World) {
         ghost_expired,
         psychic_intensity,
         psychic_passage,
+        escape_g,
+        escape_launches,
+        escape_fuel_spent,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -21693,6 +21701,144 @@ fn handle_ghostfleet_command(world: &mut World, parts: &[&str]) {
             print_dashboard_panel(
                 "GHOSTFLEET",
                 &format!("Phantom sub-routines: {status}{lines}\nCommands: `ghostfleet spawn`, `ghostfleet defrag`, `ghostfleet scuttle`, `ghostfleet buildup <n>`"),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+    }
+}
+
+/// Spec 468: Escape Velocity Economics controls (headless `escape`).
+/// `launch` panel | `launch ore [tons]` | `launch chips [tons]` |
+/// `launch skyhook ore [tons]` — queue a manifest launch for the next
+/// tick, printing Launch Cost vs Cargo Value first (spec UI criterion).
+fn handle_escape_command(world: &mut World, parts: &[&str]) {
+    use bevy_ecs::event::Events;
+    use scale::layer1::resources::ResourceType;
+    use scale::layer2::trade::escape_velocity::{
+        calculate_launch_cost, escape_status_label, CargoItem, LaunchShipEvent, TradeManifest,
+    };
+
+    let via_skyhook = parts.get(1).copied() == Some("skyhook");
+    let kind = if via_skyhook {
+        parts.get(2).copied()
+    } else {
+        parts.get(1).copied()
+    };
+    let tons_arg = if via_skyhook {
+        parts.get(3)
+    } else {
+        parts.get(2)
+    };
+
+    match kind {
+        Some("ore") | Some("chips") => {
+            let (manifest, label) = if kind == Some("ore") {
+                let tons = tons_arg
+                    .and_then(|v| v.parse::<f32>().ok())
+                    .unwrap_or(100.0)
+                    .max(0.0);
+                (
+                    TradeManifest {
+                        items: vec![CargoItem::from_resource(ResourceType::Ore, tons)],
+                    },
+                    format!("{tons:.0} units of raw ore"),
+                )
+            } else {
+                let tons = tons_arg
+                    .and_then(|v| v.parse::<f32>().ok())
+                    .unwrap_or(5.0)
+                    .max(0.0);
+                (
+                    TradeManifest {
+                        items: vec![CargoItem {
+                            mass: tons,
+                            value: tons * 1000.0,
+                        }],
+                    },
+                    format!("{tons:.0} tons of refined chips"),
+                )
+            };
+            world.init_resource::<scale::layer2::syzygy::PlanetaryGravity>();
+            let (cost, profit) = {
+                let gravity = world.resource::<scale::layer2::syzygy::PlanetaryGravity>();
+                (
+                    calculate_launch_cost(gravity, &manifest),
+                    manifest.launch_profit(gravity),
+                )
+            };
+            let value = manifest.total_value();
+            let entity = if via_skyhook {
+                world
+                    .spawn((
+                        manifest,
+                        scale::layer2::skyhooks::Skyhook {
+                            is_damaged: false,
+                            active_window: true,
+                        },
+                    ))
+                    .id()
+            } else {
+                world.spawn(manifest).id()
+            };
+            world.init_resource::<Events<LaunchShipEvent>>();
+            world
+                .resource_mut::<Events<LaunchShipEvent>>()
+                .send(LaunchShipEvent {
+                    manifest_entity: entity,
+                });
+            let verdict = if via_skyhook {
+                "skyhook tether: no fuel cost — the gravity-mass penalty is bypassed".to_string()
+            } else if profit > 0.0 {
+                format!(
+                    "profitable: value {value:.0} cr vs launch cost {cost:.0} fuel = {profit:+.0}"
+                )
+            } else {
+                format!("UNPROFITABLE at this gravity: value {value:.0} cr vs launch cost {cost:.0} fuel = {profit:+.0} — refine it first, or wait for a low-G window")
+            };
+            print_dashboard_panel(
+                "LAUNCH QUEUED",
+                &format!("Manifest queued: {label}. It lifts on the next tick.\n{verdict}"),
+                Some(comfy_table::Color::Cyan),
+                None,
+            );
+        }
+        _ => {
+            let status = escape_status_label(world);
+            world.init_resource::<scale::layer2::syzygy::PlanetaryGravity>();
+            let (ore_line, chips_line) = {
+                let gravity = world.resource::<scale::layer2::syzygy::PlanetaryGravity>();
+                let ore = TradeManifest {
+                    items: vec![CargoItem::from_resource(ResourceType::Ore, 100.0)],
+                };
+                let chips = TradeManifest {
+                    items: vec![CargoItem {
+                        mass: 5.0,
+                        value: 5000.0,
+                    }],
+                };
+                (
+                    format!(
+                        "100 units raw ore: mass {:.0} t, value {:.0} cr, launch {:.0} fuel, profit {:+.0}",
+                        ore.total_mass(),
+                        ore.total_value(),
+                        calculate_launch_cost(gravity, &ore),
+                        ore.launch_profit(gravity),
+                    ),
+                    format!(
+                        "5 t refined chips: mass {:.0} t, value {:.0} cr, launch {:.0} fuel, profit {:+.0}",
+                        chips.total_mass(),
+                        chips.total_value(),
+                        calculate_launch_cost(gravity, &chips),
+                        chips.launch_profit(gravity),
+                    ),
+                )
+            };
+            print_dashboard_panel(
+                "ESCAPE VELOCITY ECONOMICS",
+                &format!(
+                    "Escape velocity economics: {status}\nLaunch cost = 100 + mass x gravity x 10. Heavy raw exports die on high-G worlds; refine into light, dear goods.\n{ore_line}\n{chips_line}\nCommands: `escape ore [tons]`, `escape chips [tons]`, `escape skyhook ore [tons]` (tethered: free). Gravity follows planetary quirks (`quirk high_gravity`) and syzygy windows."
+                ),
                 Some(comfy_table::Color::Cyan),
                 None,
             );

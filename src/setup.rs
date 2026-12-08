@@ -420,6 +420,8 @@ pub fn setup_world_with_config(#[allow(unused_variables)] config: SetupConfig) -
     world.insert_resource(crate::layer1::day_night::DayNightCycle::default());
     world.insert_resource(crate::layer1::PlanetaryTraits::default());
     world.insert_resource(crate::layer2::syzygy::PlanetaryGravity::default());
+    // Spec 468: escape-velocity launch ledger.
+    world.insert_resource(crate::layer2::trade::escape_velocity::LaunchLedger::default());
     world.insert_resource(crate::layer1::weather::WeatherState::default());
     world.insert_resource(crate::layer1::environment::terraforming::PlanetaryAtmosphere::default());
     world.insert_resource(crate::layer1::solar::SolarCycleState::default());

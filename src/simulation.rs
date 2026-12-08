@@ -1754,6 +1754,8 @@ fn init_simulation_resources(world: &mut World) {
     {
         world.init_resource::<Events<crate::layer2::trade::escape_velocity::LaunchShipEvent>>();
     }
+    // Spec 468: launch ledger (launches / grounded / fuel spent) for STATS.
+    world.init_resource::<crate::layer2::trade::escape_velocity::LaunchLedger>();
     world.init_resource::<Events<crate::layer3::events::debt_prison::BailoutOfferEvent>>();
     if !world.contains_resource::<Events<crate::layer3::events::debt_prison::AcceptBailoutEvent>>()
     {
