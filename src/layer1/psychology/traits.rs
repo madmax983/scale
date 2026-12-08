@@ -154,6 +154,8 @@ pub enum Trait {
     Skeptic,
     /// Hive-coordinated: works 25% faster as part of the collective (Spec 371).
     HiveCoordination,
+    /// Career criminal: lifts biometric signatures when security is low (Spec 470).
+    Criminal,
     /// Born to low gravity: thrives when the tide lets go (Spec 430).
     ZeroGNative,
 }
@@ -241,6 +243,7 @@ impl Trait {
             Self::Gossip => "Gossip",
             Self::Skeptic => "Skeptic",
             Self::HiveCoordination => "Hive Coordination",
+            Self::Criminal => "Criminal",
             Self::ZeroGNative => "Zero-G Native",
         }
     }

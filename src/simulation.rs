@@ -257,6 +257,19 @@ pub fn build_simulation_schedule() -> Schedule {
         update_event_buffer::<crate::layer3::council::CouncilComplianceEvent>,
         update_event_buffer::<crate::layer3::council::DefyCouncilEvent>,
     ));
+    // Spec 470 Biometric Identity Theft: theft -> access -> sweep ->
+    // expiry, chained so a signature lifted this tick can be spent
+    // this tick, and a sweep at high security catches holders before
+    // their loot pass repeats.
+    schedule.add_systems((
+        crate::layer1::social::biometric_theft::biometric_theft_system,
+        crate::layer1::social::biometric_theft::unauthorized_access_system,
+        crate::layer1::social::biometric_theft::security_sweep_system,
+        crate::layer1::social::biometric_theft::stolen_identity_expiry_system,
+    ).chain());
+    schedule.add_systems(
+        update_event_buffer::<crate::layer1::social::biometric_theft::TheftEvent>,
+    );
     // Spec 396 Trade Contracts: offer -> deliver -> deadline, chained
     // so a contract offered this tick can be delivered next tick and a
     // delivery on the deadline tick lands before the failure check.
@@ -1903,6 +1916,11 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<Events<crate::layer3::council::CouncilBreachEvent>>();
     world.init_resource::<Events<crate::layer3::council::CouncilComplianceEvent>>();
     world.init_resource::<Events<crate::layer3::council::DefyCouncilEvent>>();
+    // Spec 470: identity-theft ledger, security posture, theft bus
+    // (first-tick pattern — the theft systems read these on tick one).
+    world.init_resource::<crate::layer1::social::biometric_theft::ColonySecurity>();
+    world.init_resource::<crate::layer1::social::biometric_theft::IdentityTheftLedger>();
+    world.init_resource::<Events<crate::layer1::social::biometric_theft::TheftEvent>>();
     world.init_resource::<crate::layer2::syzygy::SyzygyCycle>();
     world.init_resource::<crate::layer2::syzygy::PlanetaryGravity>();
     world.init_resource::<crate::layer2::syzygy::TidalForce>();

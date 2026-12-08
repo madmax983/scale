@@ -783,6 +783,9 @@ pub mod whisper_trade;
 pub use whisper_trade::*;
 
 pub mod biometric_drift;
+/// Biometric Identity Theft (Spec 470).
+pub mod biometric_theft;
+pub use biometric_theft::*;
 pub mod sartorial_rebellion;
 pub mod xeno_pet;
 pub use sartorial_rebellion::*;
