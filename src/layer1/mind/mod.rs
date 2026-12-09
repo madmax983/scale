@@ -75,5 +75,7 @@ pub use fugue::*;
 pub use utility_ai::*;
 pub use utility_types::*;
 pub mod sleep_debt;
+/// Synthetic Apathy (Spec 472): synth pops ignore emergencies unless ordered or awakened.
+pub mod synthetic_apathy;
 pub mod temporal_fugue;
 pub use temporal_fugue::*;

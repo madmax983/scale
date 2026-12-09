@@ -319,12 +319,18 @@ impl<'a> PopDecider<'a> {
         let is_striking = Self::check_striking(data, context);
         let is_penal = data.penal_labor.is_some();
         let is_noble = data.traits.as_ref().is_some_and(|t| t.has(Trait::Noble));
-        let is_synth = data.traits.as_ref().is_some_and(|t| t.has(Trait::Synth));
+        // Spec 472: apathy belongs to a Synth that has not Awakened
+        // (Spec 411). An awakened synth evaluates emergencies normally.
+        let is_synth = crate::layer1::mind::synthetic_apathy::synth_is_apathetic(
+            data.traits.as_ref().is_some_and(|t| t.has(Trait::Synth)),
+            data.is_awakened,
+        );
         let accepts_hazard =
             crate::layer1::tech::machine_awakening::awakened_accepts_hazard(data.is_awakened_bot);
 
         Self {
-            evaluator: CandidateEvaluator::new(evaluate_idle(&data.needs), is_synth),
+            evaluator: CandidateEvaluator::new(evaluate_idle(&data.needs), is_synth)
+                .with_direct_action(data.direct_command.map(|c| c.action)),
             data,
             buffer,
             context,
@@ -943,6 +949,18 @@ pub(crate) fn evaluate_single_pop(
         }
     }
 
+    // 1z. Spec 472 Direct Command: an explicit order wins the
+    // evaluation and bypasses Synthetic Apathy entirely. Checked
+    // after the existential-crisis override (a pop in crisis cannot
+    // be ordered out of it) and before every routine evaluation.
+    if let Some(cmd) = data.direct_command {
+        return (
+            cmd.action,
+            crate::layer1::mind::synthetic_apathy::DIRECT_COMMAND_UTILITY,
+            cmd.target,
+        );
+    }
+
     // 1a. Check for Mental Break (Returns early)
     if let Some((action, utility, target)) = evaluate_mental_break(data, buffer) {
         return (action, utility, target);
@@ -1054,6 +1072,14 @@ fn apply_evaluation_results(
             action: best_action,
             target: best_target,
         });
+
+        // Spec 472: a Direct Command is consumed once an evaluation
+        // has been applied to the pop — the order steered one decision.
+        if data.direct_command.is_some() {
+            world
+                .entity_mut(data.entity)
+                .remove::<crate::layer1::mind::synthetic_apathy::DirectCommand>();
+        }
     }
 }
 
@@ -1425,6 +1451,91 @@ mod synth_tests {
         assert_eq!(best_action, ActionType::Haul);
         assert_eq!(best_target, Some(hauling_job));
         assert_eq!(best_util, 0.5);
+    }
+
+    fn synth_world() -> World {
+        crate::setup::init_task_pools();
+        let mut world = World::new();
+        world.insert_resource(UtilityConfig::default());
+        world.insert_resource(crate::shared::time::SimulationTime::default());
+        world.insert_resource(ColonyResources::default());
+        world.insert_resource(crate::layer1::day_night::DayNightCycle::default());
+        world.insert_resource(crate::layer1::taboo::TabooState::default());
+        world.insert_resource(crate::layer1::zone::ZoneGrid::new(10, 10));
+        world
+    }
+
+    fn spawn_synth(world: &mut World, awakened: bool, command: bool) -> Entity {
+        let mut traits = Traits::default();
+        traits.add(Trait::Synth);
+        let base = (
+            crate::layer1::pop::Pop,
+            GridPosition { x: 0, y: 0 },
+            crate::layer1::needs::Needs::default(),
+            UtilityWeights::default(),
+            PopAction {
+                current: ActionType::Idle,
+                current_utility: 0.2,
+                ticks_committed: 10,
+            },
+            traits,
+        );
+        let entity = if awakened {
+            world
+                .spawn((base, crate::layer1::tech::machine_awakening::Awakened))
+                .id()
+        } else {
+            world.spawn(base).id()
+        };
+        if command {
+            world
+                .entity_mut(entity)
+                .insert(crate::layer1::mind::synthetic_apathy::DirectCommand {
+                    action: ActionType::ExtinguishFire,
+                    target: None,
+                });
+        }
+        entity
+    }
+
+    #[test]
+    fn test_direct_command_moves_synth_to_emergency_and_is_consumed() {
+        // Spec 472 end-to-end: an explicit order bypasses apathy, the
+        // synth switches to the emergency action, and the order is
+        // consumed by the applied evaluation.
+        let mut world = synth_world();
+        let synth = spawn_synth(&mut world, false, true);
+        evaluate_actions_system(&mut world);
+        let action = world.get::<PopAction>(synth).unwrap();
+        assert_eq!(action.current, ActionType::ExtinguishFire);
+        assert!(
+            world
+                .get::<crate::layer1::mind::synthetic_apathy::DirectCommand>(synth)
+                .is_none(),
+            "direct command must be consumed once applied"
+        );
+    }
+
+    #[test]
+    fn test_uncommanded_synth_is_not_sent_to_emergency() {
+        // Control for the direct-command test: without an order, the
+        // same synth never picks the emergency action on its own.
+        let mut world = synth_world();
+        let synth = spawn_synth(&mut world, false, false);
+        evaluate_actions_system(&mut world);
+        let action = world.get::<PopAction>(synth).unwrap();
+        assert_ne!(action.current, ActionType::ExtinguishFire);
+    }
+
+    #[test]
+    fn test_awakened_synth_accepts_direct_command_too() {
+        // Awakening removes apathy; orders still work (they are not
+        // apathy-specific).
+        let mut world = synth_world();
+        let synth = spawn_synth(&mut world, true, true);
+        evaluate_actions_system(&mut world);
+        let action = world.get::<PopAction>(synth).unwrap();
+        assert_eq!(action.current, ActionType::ExtinguishFire);
     }
 }
 

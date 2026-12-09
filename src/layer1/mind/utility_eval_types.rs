@@ -122,6 +122,7 @@ pub struct PopEvaluationQuery {
     pub dissatisfaction: Option<&'static crate::layer1::social::dissatisfaction::Dissatisfaction>,
     pub bot: Option<&'static Bot>,
     pub awakened: Option<&'static Awakened>,
+    pub direct_command: Option<&'static crate::layer1::mind::synthetic_apathy::DirectCommand>,
     pub age: Option<&'static crate::layer1::lifecycle::Age>,
 }
 
@@ -165,6 +166,8 @@ impl PopEvalData {
             dissatisfaction_total: item.dissatisfaction.map_or(0.0, |d| d.total()),
             is_bot: item.bot.is_some(),
             is_awakened_bot: item.bot.is_some() && item.awakened.is_some(),
+            is_awakened: item.awakened.is_some(),
+            direct_command: item.direct_command.copied(),
             is_elder: item
                 .age
                 .is_some_and(|a| a.stage == crate::layer1::lifecycle::LifeStage::Elder),
@@ -272,6 +275,12 @@ pub struct PopEvalData {
     /// (Spec 411: `Bot` + `Awakened`). Read by the utility AI's
     /// hazard-refusal gate via `awakened_accepts_hazard`.
     pub is_awakened_bot: bool,
+    /// Whether the pop carries the `Awakened` component at all
+    /// (Spec 472: a Synth that awakens loses its Apathy, whether or
+    /// not it is a constructed Bot).
+    pub is_awakened: bool,
+    /// An explicit Direct Command order (Spec 472), if one is pending.
+    pub direct_command: Option<crate::layer1::mind::synthetic_apathy::DirectCommand>,
 }
 
 #[cfg(test)]
@@ -314,6 +323,8 @@ impl PopEvalData {
             dissatisfaction_total: 0.0,
             is_bot: false,
             is_awakened_bot: false,
+            is_awakened: false,
+            direct_command: None,
             is_elder: false,
         }
     }
@@ -568,7 +579,11 @@ pub(crate) struct CandidateEvaluator {
     pub(crate) action: ActionType,
     pub(crate) utility: f32,
     pub(crate) target: Option<Entity>,
+    /// Spec 472: this pop is apathetic (a Synth that has not Awakened).
     pub(crate) is_synth: bool,
+    /// Spec 472: the action this pop was explicitly ordered to perform
+    /// (Direct Command), which bypasses the apathy penalty.
+    pub(crate) direct_action: Option<ActionType>,
 }
 
 impl CandidateEvaluator {
@@ -578,7 +593,14 @@ impl CandidateEvaluator {
             utility: initial_utility,
             target: None,
             is_synth,
+            direct_action: None,
         }
+    }
+
+    /// Sets the Direct Command action that bypasses Synthetic Apathy.
+    pub(crate) const fn with_direct_action(mut self, action: Option<ActionType>) -> Self {
+        self.direct_action = action;
+        self
     }
 
     pub(crate) fn consider(&mut self, action: ActionType, utility: f32, target: Option<Entity>) {
@@ -600,9 +622,14 @@ impl CandidateEvaluator {
         context: &WorldContext,
         bonus: f32,
     ) {
-        if let Some((mut utility, target)) = evaluation {
-            if self.is_synth && action.is_emergency() {
-                utility = 0.0; // Apathy: 0 priority for emergencies
+        if let Some((utility, target)) = evaluation {
+            // Spec 472 Synthetic Apathy: an apathetic synth evaluates
+            // emergency actions with a 0 modifier. The zeroing is
+            // final — the candidate is never considered, so no bonus
+            // or taboo adjustment can resurrect it. An explicit Direct
+            // Command for this exact action bypasses the penalty.
+            if self.is_synth && action.is_emergency() && self.direct_action != Some(action) {
+                return;
             }
             let penalty = crate::layer1::taboo::evaluate_taboo_penalty(action, context.taboo);
             self.consider(action, utility + penalty + bonus, Some(target));
@@ -747,6 +774,91 @@ mod tests {
         assert_eq!(action, ActionType::Work);
         assert_eq!(utility, 1.0); // 0.8 + 0.2 bonus + 0.0 penalty
         assert_eq!(target, Some(entity));
+    }
+
+    fn apathy_context(
+        world: &bevy_ecs::world::World,
+    ) -> crate::layer1::utility_eval_types::WorldContext<'_> {
+        crate::layer1::utility_eval_types::WorldContext {
+            resources: world.resource::<crate::layer1::resources::ColonyResources>(),
+            cycle: world.resource::<crate::layer1::day_night::DayNightCycle>(),
+            taboo: world.resource::<crate::layer1::taboo::TabooState>(),
+            factions: None,
+            zone_grid: world.resource::<crate::layer1::zone::ZoneGrid>(),
+            temperature_grid: None,
+            work_fervor: 0.0,
+            quota_fervor: 0.0,
+        }
+    }
+
+    fn apathy_world() -> bevy_ecs::world::World {
+        let mut world = bevy_ecs::world::World::new();
+        world.insert_resource(crate::layer1::resources::ColonyResources::default());
+        world.insert_resource(crate::layer1::day_night::DayNightCycle::default());
+        world.insert_resource(crate::layer1::taboo::TabooState::default());
+        world.insert_resource(crate::layer1::zone::ZoneGrid::new(1, 1));
+        world
+    }
+
+    #[test]
+    fn test_synth_apathy_zeroing_is_final_against_bonuses() {
+        // Spec 472: even a large bonus must not resurrect a zeroed emergency.
+        let world = apathy_world();
+        let context = apathy_context(&world);
+        let mut evaluator = CandidateEvaluator::new(0.0, true);
+        let fire = Entity::from_raw(7);
+        evaluator.evaluate_and_consider(
+            Some((0.9, fire)),
+            ActionType::ExtinguishFire,
+            &context,
+            5.0,
+        );
+        let (action, utility, _) = evaluator.result();
+        assert_eq!(action, ActionType::Idle);
+        assert_eq!(utility, 0.0);
+    }
+
+    #[test]
+    fn test_synth_direct_command_bypasses_apathy() {
+        // Spec 472: an explicit order for this exact action bypasses the penalty.
+        let world = apathy_world();
+        let context = apathy_context(&world);
+        let mut evaluator =
+            CandidateEvaluator::new(0.0, true).with_direct_action(Some(ActionType::ExtinguishFire));
+        let fire = Entity::from_raw(7);
+        evaluator.evaluate_and_consider(
+            Some((0.9, fire)),
+            ActionType::ExtinguishFire,
+            &context,
+            0.0,
+        );
+        let wounded = Entity::from_raw(8);
+        evaluator.evaluate_and_consider(
+            Some((0.95, wounded)),
+            ActionType::TreatWounds,
+            &context,
+            0.0,
+        );
+        let (action, utility, target) = evaluator.result();
+        assert_eq!(action, ActionType::ExtinguishFire);
+        assert_eq!(utility, 0.9);
+        assert_eq!(target, Some(fire));
+    }
+
+    #[test]
+    fn test_non_synth_evaluates_emergencies_normally() {
+        let world = apathy_world();
+        let context = apathy_context(&world);
+        let mut evaluator = CandidateEvaluator::new(0.0, false);
+        let fire = Entity::from_raw(7);
+        evaluator.evaluate_and_consider(
+            Some((0.9, fire)),
+            ActionType::ExtinguishFire,
+            &context,
+            0.0,
+        );
+        let (action, _, _) = evaluator.result();
+        assert_eq!(action, ActionType::ExtinguishFire);
     }
 
     #[test]

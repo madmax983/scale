@@ -414,6 +414,39 @@ mod tests {
     }
 
     #[test]
+    fn test_synth_leisure_does_not_decay_in_metabolism() {
+        // Spec 472: a Synth has no morale needs — the leisure (morale)
+        // axis of its metabolism does not decay, while an organic
+        // pop's does. Hunger/rest are physical and still decay.
+        let mut world = setup();
+        let mut synth_traits = Traits::default();
+        synth_traits.add(crate::layer1::traits::Trait::Synth);
+        let synth = world.spawn((Pop, Needs::default(), synth_traits)).id();
+        let organic = world.spawn((Pop, Needs::default())).id();
+
+        for _ in 0..100 {
+            world.run_system_once(decay_needs_system).unwrap();
+        }
+
+        let synth_needs = *world.get::<Needs>(synth).unwrap();
+        let organic_needs = *world.get::<Needs>(organic).unwrap();
+        assert!(
+            (synth_needs.leisure - 0.8).abs() < f32::EPSILON,
+            "synth leisure (morale axis) must not decay, got {}",
+            synth_needs.leisure
+        );
+        assert!(
+            organic_needs.leisure < 0.7,
+            "organic leisure should have decayed, got {}",
+            organic_needs.leisure
+        );
+        assert!(
+            synth_needs.hunger < 0.8,
+            "synth hunger is physical and still decays"
+        );
+    }
+
+    #[test]
     fn test_decay_multiple_ticks() {
         let mut world = setup();
         world.spawn((Pop, Needs::default()));
