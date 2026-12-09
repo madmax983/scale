@@ -668,6 +668,8 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "recharge" => handle_recharge_command(world, &parts),
         "cyber" => print_cyber(world),
         "quarantine" => handle_quarantine_command(world, &parts),
+        "redline" => handle_redline_command(world, &parts),
+        "redlined" => print_redlined(world),
         "quarantines" => print_quarantines(world),
         "tourism" => handle_tourism_command(world, &parts),
         "inspector" => handle_inspector_command(world, &parts),
@@ -20481,6 +20483,51 @@ fn handle_quarantine_command(world: &mut World, parts: &[&str]) {
             changed, x, y, c.tiles
         );
     }
+}
+
+
+/// Spec 473: redline (dezone) a rectangle (headless-first).
+/// `redline <x> <y> [w] [h]` severs grid upkeep there and makes its
+/// residents Stateless on the next tick.
+fn handle_redline_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::administration::bureaucratic_redlining::{
+        redline_rect, redlining_census, REDLINE_NOTICE,
+    };
+    let args = &parts[1..];
+    if args.len() < 2 {
+        println!("Usage: redline <x> <y> [w] [h]");
+        return;
+    }
+    let parse = |i: usize, d: i32| args.get(i).and_then(|s| s.parse::<i32>().ok()).unwrap_or(d);
+    let (x, y) = (parse(0, 0), parse(1, 0));
+    let (w, h) = (parse(2, 3), parse(3, 3));
+    let changed = {
+        let Some(mut zg) = world.get_resource_mut::<scale::layer1::zone::ZoneGrid>() else {
+            println!("No zone grid in this world.");
+            return;
+        };
+        redline_rect(&mut zg, x, y, w, h)
+    };
+    let (tiles, stateless) = redlining_census(world);
+    println!(
+        "Redlined {changed} tile(s) at ({x},{y}) {w}x{h}. {REDLINE_NOTICE} Colony now: {tiles} dezoned tile(s), {stateless} Stateless pop(s)."
+    );
+}
+
+/// Spec 473: show the redlining panel.
+fn print_redlined(world: &mut World) {
+    use scale::layer1::administration::bureaucratic_redlining::{
+        redlining_census, stateless_spread_chance,
+    };
+    let (tiles, stateless) = redlining_census(world);
+    let chance = world
+        .get_resource::<scale::layer1::edicts::ColonyPolicies>()
+        .map(|p| stateless_spread_chance(Some(p)))
+        .unwrap_or_else(|| stateless_spread_chance(None));
+    println!(
+        "STATS redlined={tiles} stateless={stateless} spread_chance={chance:.3} (dezoned tiles / Stateless pops / per-tile spread probability)."
+    );
+    println!("Dezone more with `redline <x> <y> [w] [h]`. Stateless pops draw no wages and pay no taxes; the area creeps into adjacent zoned tiles.");
 }
 
 /// Spec 406: show the quarantine panel.

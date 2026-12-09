@@ -45,6 +45,14 @@ pub fn pay_wage(world: &mut World, worker: Entity, amount: f32) {
             return; // Stateless pops don't get paid normal wages / contribute taxes
         }
     }
+    // Spec 473: the Stateless marker alone is also disqualifying, so a
+    // pop whose faction record lags its dezoning still pays no taxes.
+    if world
+        .get::<crate::layer1::administration::bureaucratic_redlining::Stateless>(worker)
+        .is_some()
+    {
+        return;
+    }
     // Spec 348 (REFACTOR): corruption taxes every wage. The skimmed
     // fraction vanishes into the underworld before the wage reaches
     // the wallet; with no ColonyStats resource the factor is 1.0.
