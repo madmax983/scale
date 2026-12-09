@@ -490,6 +490,7 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "stats" => print_stats(world),
         "kessler" => handle_kessler_command(world, &parts),
         "heirloom" => handle_heirloom_command(world, &parts),
+        "vendetta" => handle_vendetta_command(world, &parts),
         "deaths" => print_deaths(world),
         "pops" | "p" => print_pops(world),
         "ghosts" => print_ghost_audit(world),
@@ -3133,6 +3134,60 @@ fn handle_import_command(_world: &mut World, parts: &[&str]) {
 /// Prints one compact, machine-parseable stats line for playtest snapshots.
 ///
 /// Format:
+/// Spec 474 headless seam: `vendetta` prints the vendetta panel
+/// (holders / total / intense, plus the lifetime ledger);
+/// `vendetta wrong` records a severe wrong (unjust imprisonment)
+/// between the first two pops — the debug patient zero for a feud;
+/// `vendetta settle` pays blood money for the first vendetta at its
+/// intensity price from the colony ledger (run `tick` to apply).
+fn handle_vendetta_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::social::inherited_grudges::{
+        record_severe_wrong, settle_first_vendetta, vendetta_census, VendettaState, WrongReason,
+    };
+    match parts.get(1).copied() {
+        Some("wrong") => {
+            let pops: Vec<Entity> = world
+                .query_filtered::<Entity, With<scale::layer1::pop::Pop>>()
+                .iter(world)
+                .take(2)
+                .collect();
+            if pops.len() < 2 {
+                println!("vendetta wrong: need at least two pops.");
+                return;
+            }
+            let recorded = record_severe_wrong(world, pops[0], pops[1], WrongReason::UnjustImprisonment);
+            println!("vendetta wrong: recorded={recorded} (victim #{} now holds a vendetta against perpetrator #{}; it will pass to their children).", pops[0].index(), pops[1].index());
+        }
+        Some("settle") => {
+            // Ensure the colony can pay a debug settlement: top the
+            // ledger up to the price if it falls short (debug seam).
+            let price = settle_first_vendetta(world);
+            match price {
+                Some(price) => {
+                    let available = world.resource::<scale::layer1::economy::ColonyResources>().credits;
+                    if available < price {
+                        world.resource_mut::<scale::layer1::economy::ColonyResources>().credits = price;
+                    }
+                    println!("vendetta settle: blood money of {price:.0} credits offered for the first vendetta; run `tick` to pay it from the colony ledger.");
+                }
+                None => println!("vendetta settle: no vendettas to settle."),
+            }
+        }
+        _ => {
+            let (holders, total, intense) = vendetta_census(world);
+            let (wrongs, refusals, sabotages, settled) = world
+                .get_resource::<VendettaState>()
+                .map_or((0, 0, 0, 0), |s| (s.wrongs_suffered, s.work_refusals, s.sabotages, s.settled));
+            print_dashboard_panel(
+                "INHERITED GRUDGES",
+                &format!("Vendetta holders: {holders}\nVendettas held: {total}\nIntense (sabotage-grade): {intense}\nWrongs suffered: {wrongs}\nWork refusals: {refusals}\nSabotage strikes: {sabotages}\nSettled for blood money: {settled}\n\nA severe wrong (unjust imprisonment, starvation neglect) roots a vendetta against the perpetrator; children inherit it on both birth paths, and it covers the perpetrator's descendants — holders refuse shared workplaces and intense vendettas sabotage them. Blood money settles one at its intensity price. Debug: `vendetta wrong`, `vendetta settle`."),
+                Some(comfy_table::Color::Red),
+                Some(comfy_table::Attribute::Bold),
+            );
+        }
+    }
+}
+
 /// Spec 445 headless seam: `heirloom` prints the virus panel —
 /// carriers stay off the record until the virus is revealed (by the
 /// activation wave or `heirloom research`); `heirloom seed [n]` marks
@@ -3140,6 +3195,7 @@ fn handle_import_command(_world: &mut World, parts: &[&str]) {
 /// `heirloom trigger <n>` retunes the dynamic population trigger;
 /// `heirloom research` reveals the virus to standard UI without
 /// waking it.
+
 fn handle_heirloom_command(world: &mut World, parts: &[&str]) {
     use scale::layer1::biology::heirloom_virus::{
         active_census, dormant_census, heirloom_visible_to_ui, DormantHeirloomVirus,
@@ -4037,6 +4093,7 @@ fn print_stats(world: &mut World) {
 
     // Spec 451: spiteful-will census for STATS (full panel: `wills`).
     let will_census = scale::layer1::spiteful_will::will_census(world);
+    let vendetta_census = scale::layer1::social::inherited_grudges::vendetta_census(world);
 
     // Spec 452: event-horizon-tap census for STATS (full panel: `taps`).
     let tap_census = scale::layer1::tech::event_horizon_tap::tap_census(world);
@@ -4119,7 +4176,7 @@ fn print_stats(world: &mut World) {
     let (synth_total, synth_apathetic, synth_awakened) =
         scale::layer1::mind::synthetic_apathy::synthetic_apathy_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={} psychic={:.2} psychic_passage={} escape={:.2}/{}/{:.0} council={}/{}/{} biometric={}/{}/{}/{} organtrade={}/{}/{}/{}/{:.0} synths={}/{}/{}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} vendettas={}/{}/{} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={} psychic={:.2} psychic_passage={} escape={:.2}/{}/{:.0} council={}/{}/{} biometric={}/{}/{}/{} organtrade={}/{}/{}/{}/{:.0} synths={}/{}/{}",
         tick,
         scenario,
         pops,
@@ -4398,6 +4455,9 @@ fn print_stats(world: &mut World) {
         will_census.1,
         will_census.2,
         will_census.3,
+        vendetta_census.0,
+        vendetta_census.1,
+        vendetta_census.2,
         tap_census.0,
         tap_census.1,
         tap_census.2,

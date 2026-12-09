@@ -1053,6 +1053,10 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::psychology::panic_spirals::MajorityPanicTracker>();
     world.init_resource::<Events<crate::layer1::psychology::sleepwalkers_guild::SleepwalkingStarted>>();
     world.init_resource::<Events<crate::layer1::administration::bureaucratic_redlining::RedlineZoneEvent>>();
+    // Spec 474: vendetta creation / blood-money events + lifetime ledger.
+    world.init_resource::<Events<crate::layer1::social::inherited_grudges::SevereWrongEvent>>();
+    world.init_resource::<Events<crate::layer1::social::inherited_grudges::PayBloodMoneyEvent>>();
+    world.init_resource::<crate::layer1::social::inherited_grudges::VendettaState>();
     world.insert_resource(crate::layer1::psychology::sleepwalkers_guild::SleepwalkerDropChance::default());
     // Spec 1384 EVA suits: status snapshot + scenario issue floor
     // (init only — never clobber a scenario-granted value).
