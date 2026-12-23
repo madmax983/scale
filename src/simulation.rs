@@ -867,6 +867,17 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 475 Epidemic Denial: onset during an active outbreak, then
+    // denier spread, recovery, and forced-quarantine unrest.
+    schedule.add_systems(
+        (
+            crate::layer1::biology::epidemic_denial::epidemic_denial_system,
+            crate::layer1::biology::epidemic_denial::denial_spread_system,
+            crate::layer1::biology::epidemic_denial::denial_recovery_system,
+            crate::layer1::biology::epidemic_denial::forced_quarantine_unrest_system,
+        )
+            .chain(),
+    );
     // Spec 437 The Memory Plague: transmission then erosion/cure.
     schedule.add_systems(
         (
@@ -1067,6 +1078,9 @@ fn init_simulation_resources(world: &mut World) {
     // Spec 406 Quarantine Protocols: designation/breach ledger
     // (first-tick pattern — the designation system reads it tick one).
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
+    // Spec 475 Epidemic Denial: outbreak ledger + tuning (first-tick pattern).
+    world.init_resource::<crate::layer1::biology::epidemic_denial::OutbreakState>();
+    world.init_resource::<crate::layer1::biology::epidemic_denial::EpidemicDenialConfig>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
     world.init_resource::<crate::layer1::mimetic_plague::MimeticPlagueState>();
     // Spec 452 The Commuter Tax: toll ledger (first-tick pattern).

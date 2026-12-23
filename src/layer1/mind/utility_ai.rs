@@ -431,16 +431,20 @@ impl<'a> PopDecider<'a> {
             );
         }
 
-        // Evaluate SeekMedicalCare
-        if let Some(health) = &self.data.health {
-            if health.current < health.max {
-                let urgency = (1.0 - (health.current / health.max)) * 2.0;
-                self.evaluator.evaluate_and_consider(
-                    evaluate_simple_action(pop_pos, &weights, &self.buffer.hospitals, urgency),
-                    ActionType::SeekMedicalCare,
-                    self.context,
-                    0.0,
-                );
+        // Evaluate SeekMedicalCare (Spec 475: pops in epidemic
+        // denial refuse treatment outright — the gate is the pure
+        // predicate in biology::epidemic_denial.)
+        if !crate::layer1::biology::epidemic_denial::denial_blocks_medical_care(self.data) {
+            if let Some(health) = &self.data.health {
+                if health.current < health.max {
+                    let urgency = (1.0 - (health.current / health.max)) * 2.0;
+                    self.evaluator.evaluate_and_consider(
+                        evaluate_simple_action(pop_pos, &weights, &self.buffer.hospitals, urgency),
+                        ActionType::SeekMedicalCare,
+                        self.context,
+                        0.0,
+                    );
+                }
             }
         }
 

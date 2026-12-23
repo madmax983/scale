@@ -11,11 +11,11 @@ pub mod contagion;
 pub mod cryo_shock;
 pub mod cybernetic_ascendancy;
 pub mod cybernetics;
+pub mod death_attribution;
 pub mod gene_bank;
 pub mod genetics;
 pub mod grafting;
 pub mod gut_biome;
-pub mod death_attribution;
 pub mod health;
 pub mod invasive;
 pub mod medical;
@@ -45,8 +45,10 @@ pub use symbiotic_insurgency::*;
 pub mod xenoflora_addiction;
 pub use xenoflora_addiction::*;
 
+pub mod epidemic_denial;
 pub mod heirloom_virus;
 pub mod symbiotic_gear;
+pub use epidemic_denial::*;
 pub use heirloom_virus::*;
 pub use symbiotic_gear::*;
 

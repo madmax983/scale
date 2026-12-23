@@ -124,6 +124,7 @@ pub struct PopEvaluationQuery {
     pub awakened: Option<&'static Awakened>,
     pub direct_command: Option<&'static crate::layer1::mind::synthetic_apathy::DirectCommand>,
     pub age: Option<&'static crate::layer1::lifecycle::Age>,
+    pub denial: Option<&'static crate::layer1::biology::epidemic_denial::DenialCondition>,
 }
 
 impl PopEvalData {
@@ -168,6 +169,7 @@ impl PopEvalData {
             is_awakened_bot: item.bot.is_some() && item.awakened.is_some(),
             is_awakened: item.awakened.is_some(),
             direct_command: item.direct_command.copied(),
+            is_denier: item.denial.is_some(),
             is_elder: item
                 .age
                 .is_some_and(|a| a.stage == crate::layer1::lifecycle::LifeStage::Elder),
@@ -281,6 +283,10 @@ pub struct PopEvalData {
     pub is_awakened: bool,
     /// An explicit Direct Command order (Spec 472), if one is pending.
     pub direct_command: Option<crate::layer1::mind::synthetic_apathy::DirectCommand>,
+    /// Whether the pop is in epidemic denial (Spec 475): gathered from
+    /// the real `DenialCondition` component. Deniers never score
+    /// `SeekMedicalCare` (see `epidemic_denial::denial_blocks_medical_care`).
+    pub is_denier: bool,
 }
 
 #[cfg(test)]
@@ -325,6 +331,7 @@ impl PopEvalData {
             is_awakened_bot: false,
             is_awakened: false,
             direct_command: None,
+            is_denier: false,
             is_elder: false,
         }
     }

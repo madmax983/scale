@@ -261,7 +261,10 @@ fn find_path_internal(
         let pos_id = world.components().component_id::<crate::layer1::GridPosition>();
         if let (Some(toll_id), Some(infra_id), Some(pos_id)) = (toll_id, infra_id, pos_id) {
             for archetype in world.archetypes().iter() {
-                if !(archetype.contains(toll_id) && archetype.contains(infra_id) && archetype.contains(pos_id)) {
+                if !(archetype.contains(toll_id)
+                    && archetype.contains(infra_id)
+                    && archetype.contains(pos_id))
+                {
                     continue;
                 }
                 for entity in archetype.entities() {
@@ -280,7 +283,6 @@ fn find_path_internal(
             .get::<crate::layer1::economy::Wallet>(c.entity)
             .map(|w| w.credits)
     });
-
 
     let mut came_from: bevy::utils::HashMap<usize, u32> = bevy::utils::HashMap::default();
     let mut cost_so_far: bevy::utils::HashMap<usize, i32> = bevy::utils::HashMap::default();
@@ -346,8 +348,15 @@ fn find_path_internal(
 
             // Spec 406: sever quarantine boundary edges (inside<->outside)
             // while leaving inside->inside / outside->outside edges open.
+            // Spec 475: a pop in epidemic denial ignores the boundary —
+            // the severance is skipped when the pathing pop is a denier.
             if let Some(zg) = zone_grid {
-                if crate::layer1::quarantine::is_quarantine_edge_blocked(zg, pos, next) {
+                let denier = credentials.is_some_and(|c| {
+                    world
+                        .get::<crate::layer1::biology::epidemic_denial::DenialCondition>(c.entity)
+                        .is_some()
+                });
+                if !denier && crate::layer1::quarantine::is_quarantine_edge_blocked(zg, pos, next) {
                     continue;
                 }
             }

@@ -158,6 +158,10 @@ pub enum Trait {
     Criminal,
     /// Born to low gravity: thrives when the tide lets go (Spec 430).
     ZeroGNative,
+    /// Deeply suspicious of official stories (Spec 475).
+    Paranoid,
+    /// Defies authority on principle (Spec 475).
+    Rebellious,
 }
 
 impl Trait {
@@ -245,6 +249,8 @@ impl Trait {
             Self::HiveCoordination => "Hive Coordination",
             Self::Criminal => "Criminal",
             Self::ZeroGNative => "Zero-G Native",
+            Self::Paranoid => "Paranoid",
+            Self::Rebellious => "Rebellious",
         }
     }
 }
@@ -322,6 +328,8 @@ impl Traits {
             Trait::Courage,
             Trait::Egalitarian,
             Trait::ZeroGNative,
+            Trait::Paranoid,
+            Trait::Rebellious,
         ];
 
         let mut added = 0;
