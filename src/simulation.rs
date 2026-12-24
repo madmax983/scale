@@ -878,6 +878,16 @@ pub fn build_simulation_schedule() -> Schedule {
         )
             .chain(),
     );
+    // Spec 476 Jury-Rigged Cybernetics: restoration, then side effects, then burn-out.
+    schedule.add_systems(
+        (
+            crate::layer1::biology::jury_rigged::prosthetic_restoration_system,
+            crate::layer1::biology::jury_rigged::prosthetic_side_effect_system,
+            crate::layer1::biology::jury_rigged::burn_system,
+        )
+            .chain()
+            .in_set(Layer1SystemSet::Execution),
+    );
     // Spec 437 The Memory Plague: transmission then erosion/cure.
     schedule.add_systems(
         (

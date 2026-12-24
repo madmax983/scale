@@ -46,9 +46,11 @@ pub mod xenoflora_addiction;
 pub use xenoflora_addiction::*;
 
 pub mod epidemic_denial;
+pub mod jury_rigged;
 pub mod heirloom_virus;
 pub mod symbiotic_gear;
 pub use epidemic_denial::*;
+pub use jury_rigged::*;
 pub use heirloom_virus::*;
 pub use symbiotic_gear::*;
 
