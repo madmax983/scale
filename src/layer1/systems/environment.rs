@@ -221,6 +221,8 @@ pub fn register(schedule: &mut Schedule) {
     schedule.add_systems(
         (
             crate::layer1::clutter::clutter_accumulation_system,
+            crate::layer1::environment::artificial_sunspots::process_sunspot_event_system,
+            crate::layer1::environment::artificial_sunspots::update_sunspot_lifecycle_system,
             crate::layer1::environment::artificial_sunspots::apply_sunspot_effects_system,
             crate::layer1::environment::artificial_sunspots::update_outdoor_exposure_system,
             crate::layer1::environment::artificial_sunspots::apply_sunspot_radiation_system.after(

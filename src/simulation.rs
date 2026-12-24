@@ -1107,6 +1107,10 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<crate::layer1::quarantine::QuarantineState>();
     // Spec 475 Epidemic Denial: outbreak ledger + tuning (first-tick pattern).
     world.init_resource::<crate::layer1::biology::epidemic_denial::OutbreakState>();
+    // Spec 478 Artificial Sunspots: crisis state + Layer-3 trigger event bus
+    // (first-tick pattern — lifecycle/effect systems read both tick one).
+    world.init_resource::<crate::layer1::environment::artificial_sunspots::ArtificialSunspot>();
+    world.init_resource::<Events<crate::layer1::environment::artificial_sunspots::ArtificialSunspotEvent>>();
     world.init_resource::<crate::layer1::biology::epidemic_denial::EpidemicDenialConfig>();
     world.init_resource::<crate::layer1::memory_plague::MemoryPlagueState>();
     world.init_resource::<crate::layer1::mimetic_plague::MimeticPlagueState>();
