@@ -888,6 +888,23 @@ pub fn build_simulation_schedule() -> Schedule {
             .chain()
             .in_set(Layer1SystemSet::Execution),
     );
+    // Spec 477 Ransom Broker: capture, rescue, and deadline expiration.
+    // Separate add_systems call: the economy/observation tuples that hold
+    // the original demand/decision/bridge systems are at Bevy's tuple
+    // arity limit (famine note, spec 276).
+    schedule.add_systems(
+        (
+            crate::layer1::ransom_broker::pirate_capture_system,
+            crate::layer1::ransom_broker::process_rescue_system,
+            crate::layer1::ransom_broker::ransom_expiration_system,
+        )
+            .chain()
+            .in_set(Layer1SystemSet::Execution),
+    );
+    schedule.add_systems(
+        crate::layer1::ransom_broker::ransom_capture_chronicle_bridge
+            .in_set(Layer1SystemSet::Observation),
+    );
     // Spec 437 The Memory Plague: transmission then erosion/cure.
     schedule.add_systems(
         (
@@ -1688,6 +1705,10 @@ fn init_simulation_resources(world: &mut World) {
     world.init_resource::<Events<crate::layer1::ransom_broker::RefuseRansomEvent>>();
     world.init_resource::<Events<crate::layer1::ransom_broker::PopRansomedEvent>>();
     world.init_resource::<Events<crate::layer1::ransom_broker::PopLostToPiratesEvent>>();
+    world.init_resource::<Events<crate::layer1::ransom_broker::RescueRansomEvent>>();
+    world.init_resource::<Events<crate::layer1::ransom_broker::PopRescuedEvent>>();
+    world.init_resource::<Events<crate::layer1::ransom_broker::PopCapturedEvent>>();
+    world.init_resource::<crate::layer1::ransom_broker::RansomLedger>();
 
     world.init_resource::<crate::layer1::tech_envy::TechEnvyConfig>();
 
@@ -3261,6 +3282,10 @@ mod tests {
         world.init_resource::<Events<crate::layer1::ransom_broker::RefuseRansomEvent>>();
         world.init_resource::<Events<crate::layer1::ransom_broker::PopRansomedEvent>>();
         world.init_resource::<Events<crate::layer1::ransom_broker::PopLostToPiratesEvent>>();
+    world.init_resource::<Events<crate::layer1::ransom_broker::RescueRansomEvent>>();
+    world.init_resource::<Events<crate::layer1::ransom_broker::PopRescuedEvent>>();
+    world.init_resource::<Events<crate::layer1::ransom_broker::PopCapturedEvent>>();
+    world.init_resource::<crate::layer1::ransom_broker::RansomLedger>();
         world.init_resource::<Events<crate::layer3::silence::HostileSpawnEvent>>();
         world.init_resource::<Events<crate::layer1::grafting::GraftBuildingEvent>>();
         world

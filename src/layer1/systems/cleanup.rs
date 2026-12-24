@@ -149,6 +149,16 @@ pub fn register(schedule: &mut Schedule) {
         )
             .in_set(Layer1SystemSet::EventCleanup),
     );
+    // Spec 477 Ransom Broker: new event buffers in a separate
+    // add_systems call — the tuple above is at Bevy's arity limit.
+    schedule.add_systems(
+        (
+            update_event_buffer::<crate::layer1::ransom_broker::RescueRansomEvent>,
+            update_event_buffer::<crate::layer1::ransom_broker::PopRescuedEvent>,
+            update_event_buffer::<crate::layer1::ransom_broker::PopCapturedEvent>,
+        )
+            .in_set(Layer1SystemSet::EventCleanup),
+    );
     schedule.add_systems(
         (
             update_event_buffer::<crate::layer1::culture::celestial_cemeteries::ClearCemeteryEvent>,

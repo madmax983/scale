@@ -741,6 +741,12 @@ fn handle_command(world: &mut World, input: &str) -> bool {
         "organs" => print_organ_ledger(world),
         "juryrig" => print_jury_rigged_panel(world),
         "fit" => handle_fit_jury_command(world, &parts),
+        "ransom" => print_ransom_panel(world),
+        "capture" => handle_capture_command(world),
+        "broker" => handle_broker_command(world, &parts),
+        "pay_ransom" => handle_ransom_decision_command(world, &parts, "pay"),
+        "refuse_ransom" => handle_ransom_decision_command(world, &parts, "refuse"),
+        "rescue_ransom" => handle_ransom_decision_command(world, &parts, "rescue"),
         "organtrade" => print_organ_trade_panel(world),
         "synths" => print_synthetic_apathy_panel(world),
         "direct" => handle_direct_command(world, &parts),
@@ -3535,6 +3541,7 @@ fn print_stats(world: &mut World) {
         scale::layer1::biology::epidemic_denial::denial_stats_label(world);
     let juryrig_label =
         scale::layer1::biology::jury_rigged::jury_stats_label(world);
+    let ransom_label = scale::layer1::ransom_broker::ransom_stats_label(world);
     let howling = {
         use scale::layer1::physics::resonance::HowlingState;
         world.resource::<HowlingState>().tiles.len()
@@ -4185,7 +4192,7 @@ fn print_stats(world: &mut World) {
     let (synth_total, synth_apathetic, synth_awakened) =
         scale::layer1::mind::synthetic_apathy::synthetic_apathy_stats(world);
     println!(
-        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} vendettas={}/{}/{} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={} psychic={:.2} psychic_passage={} escape={:.2}/{}/{:.0} council={}/{}/{} biometric={}/{}/{}/{} organtrade={}/{}/{}/{}/{:.0} synths={}/{}/{} denial={} juryrig={}",
+        "STATS tick={} scenario={} pops={} avg_health={:.1} avg_morale={:.2} min_pressure={:.2} food={:.1} wood={:.1} stone={:.1} tools={:.1} buildings={} lifesupport={} possessed={} sovereign={} legitimacy={:.2} melancholy={:.2} heat={:.1} hull={:.0} crew={} loyalty={:.2} governor={} gov_legitimacy={:.2} treasury={:.1} rivals={} wreck={} salvage={:.1} longshot={} lawbound={} chronodebt={} bloom={} origins={} panicking={} howling={} crystal_power={:.1} artifacts={} scions={} organs={:.1} waste={:.1} martyrdom={} feral={} fringe={} tamed={} tameable={} sabotaged={} vetting={} deorbit={} tethers={} debt={} phantom={} stability={:.2} coredrills={} core_active={} core_failed={} quakes={} sinkholes={} instability={:.1} void={} empathy={} pirates={} pension={:.0} informant={} paranoia={:.1} harpoon={} stowaway={} encroaching={} seniority={} shadowed={} shadows={} provenance={} vermin={} caveins={} mentored={} memories={} identity={} rumors={} gallery={} domes={} contagion={} season={} quirks={} saves={} works={} smugglers={} corruption={:.1} voidweed={:.1} smuggling_heat={:.1} graves={} stashes={} travelers={} vacuum={} vacuum_dormant={} ls_unpowered={} shelter={} suits={} worn={} suit_air={} drones={} drone_repairing={} deaths={} unknown_deaths={} galaxy={}/{} topo={} crossfire={} impact_sites={} graffiti={} dissat={:.2}/{:.2} miserable={} bitter={} nightworkers={} grid_strain={} grid_strain_episode={} cable_heat={} cable_heat_episode={} ls_duty={} ls_duty_episode={} biowaste={:.1} paste={:.1} ghosts={} nostalgia={} spite={} spite_sab={} insurance={} suspicion={:.0} claims={} investigator={} blockade={} cults={} cultists={} cult_refusals={} choir={} director={} gravity={} stareater={} imprint={} fossil={} hive={} megadecay={} ruins={} nomad={} psions={} psionic={:.2} schism={} seceded={} seeds={} native={} signal={} window={} filter={} roomzones={} roomvalue={:.1} barracks={} merchant={} tradepads={} merchant_trades={} marriages={} allied={} synch={} backlash={} mimicry={} accidents={} safety={} friction={} strat={} eureka={} geohazards={} bonds={} friends={} rivals={} toolless={} worn_tools={} tool_dur={:.2} edicts={} liberty={:.0} loose={} stored={} fronts={} front={} contracts={} nomadic={} migrations={} penal={} lagrange={} asteroids={} pressure={} truth={} dyson={} thermal={} cyber={} quarantine={} rings={} albedo={} tourists={} shipbreak={} inspector={} awakening={} fluids={} cryo={} blackbox={} regret={} scrip={:.1} broke={} luxury_sales={} insanity={:.1} max_insanity={:.1} hallucinations={} unhinged={} chem={}/{}/{} elders={} buffed={} ephemeral={} ephemeral_lost={} privateers={} revterra={} royals={} assassins={} tunnels={} megafauna={} tremors={} tunnel_collapses={} windsurf={}/{:.0}/{} mutants={} tide={} mirrors={} mirror_hacked={} mirror_power={:.1} sphere={} colonydebt={:.0} seized={:.0} turned={} plague={} mimetic={} subsea={}/{}/{} atmtethers={} atmgas={:.1} atmsnaps={} atmcollisions={} sails={} sailgot={} sailmiss={} sailbomb={} solarwx={:.0} sleepwalking={} paralyzed={} kessler={:.2}/{:.2} heirloom={}/{}/{} scent_foul={:.1} scent_pleasant={:.1} scented={} dropped_crates={} grid_instability={}/{}/{:.2} grid_degraded={:.1} overview={} overview_dread={} overview_inspired={} skyglow={:.1} skyglow_peak={:.1} observatories={} obs_efficiency={:.1} agitated_fauna={} wills={} wills_overridden={} will_items={} grudges={} vendettas={}/{}/{} taps={} taps_active={} tap_power={:.1} dilation_zones={} dilated={} tap_cutoffs={} tolls={} toll_collected={:.1} toll_unpaid={} nanoforges={} goo={} breach_risk={:.4} gravgens={} gravdebt={:.1} grav_releases={} grav_catastrophic={} stellarforges={} stellar_alloys={:.1} forge_stress={:.1} forge_produced={} forge_meltdowns={} forge_flares={} heliumvines={} lift={:.1} roofless={} floating={} roofs_lost={} vines_lost={} mycelial={} mycelial_connected={} mycelial_contaminated={} mycelial_stored={} megalomania={} vanity_edict={} civilwar={} vanity={} vanity_done={} vanity_boost={} vanity_shadowed={} ghost_arrays={} ghost_broadcasts={} ghost_warnings={} ghost_false={} ghost_techs={} ghost_divergence={:.2} bureau={} bureau_stalled={} bureau_verified={} panopticon={} pano_powered={} surveilled={} hidden_stress={:.1} pano_losses={} zerog_arenas={} zerog_matches={} zerog_injuries={} zerog_spectators={} biotransit={} biotransit_nodes={} biotransit_throughput={:.1} biotransit_diseased={} biotransit_transferred={} biotransit_pathogens={} highspeech={} admin_level={} delayed={} hs_fluent={} bureaucrats={} machinequirks={} machinecultists={} cult_sabotages={} cult_offerings={} ghostfleets={} ghost_buildup={:.1} ghost_spawned={} ghost_scuttled={} ghost_expired={} psychic={:.2} psychic_passage={} escape={:.2}/{}/{:.0} council={}/{}/{} biometric={}/{}/{}/{} organtrade={}/{}/{}/{}/{:.0} synths={}/{}/{} denial={} juryrig={} ransom={}",
         tick,
         scenario,
         pops,
@@ -4566,6 +4573,7 @@ fn print_stats(world: &mut World) {
         synth_awakened,
         denial_label,
         juryrig_label,
+        ransom_label,
     );
     println!("QUANTUM jumps={} qpads={} dissociated={}", quantum_jumps, quantum_pads, quantum_dissociated);
 }
@@ -6755,6 +6763,11 @@ fn handle_give_command(world: &mut World, parts: &[&str]) {
         "blocks" => resources.blocks += amount,
         // Spec 364: credits, so insurance premiums can be funded in playtests.
         "credits" => resources.add_credits(amount),
+        // Spec 477: hyper-valuable goods, the ransom currency.
+        "hyper" => {
+            resources.max_hyper_valuable += amount;
+            resources.add_hyper_valuable(amount);
+        }
         "planks" => resources.planks += amount,
         _ => {
             print_dashboard_panel(
@@ -13578,6 +13591,121 @@ fn handle_fit_jury_command(world: &mut World, parts: &[&str]) {
         println!("Fitted a scrap-limb ({}) on pop {}.", effect.label(), id);
     } else {
         println!("Not enough scrap to fit a scrap-limb.");
+    }
+}
+
+/// Spec 477 panel: ransom — held captives, ledger, deadlines.
+fn print_ransom_panel(world: &mut World) {
+    use scale::layer1::ransom_broker::{Captured, RansomDemand};
+    let tick = world
+        .get_resource::<scale::shared::time::SimulationTime>()
+        .map(|t| t.tick)
+        .unwrap_or(0);
+    let (held, demands, paid, rescued, lost) =
+        scale::layer1::ransom_broker::ransom_stats(world);
+    let mut lines = format!(
+        "Held captives: {held} (demands {demands} / paid {paid} / rescued {rescued} / lost {lost})\nTick: {tick}"
+    );
+    let mut q = world
+        .query::<(bevy_ecs::entity::Entity, &RansomDemand, Option<&Captured>)>();
+    for (e, d, _) in q.iter(world) {
+        lines.push_str(&format!(
+            "\nPop #{}: ransom {} hyper-valuable, deadline tick {}",
+            e.index(),
+            d.cost,
+            d.deadline_tick
+        ));
+    }
+    print_dashboard_panel(
+        "RANSOM BROKER",
+        &lines,
+        Some(comfy_table::Color::Red),
+        Some(comfy_table::Attribute::Bold),
+    );
+}
+
+/// Spec 477 debug: capture — pirates take the best specialist now.
+fn handle_capture_command(world: &mut World) {
+    match scale::layer1::ransom_broker::capture_best_specialist(world) {
+        Some(e) => println!(
+            "Pirates captured specialist pop #{}. Run `ransom` for the demand; pay_ransom / rescue_ransom / refuse_ransom <id> decide.",
+            e.index()
+        ),
+        None => println!("No specialist worth ransoming in the colony."),
+    }
+}
+
+/// Spec 477 debug: broker <pop_id> [cost] — the broker names a price
+/// for a specific pop (demand event lane; organic targeting is `capture`).
+fn handle_broker_command(world: &mut World, parts: &[&str]) {
+    use scale::layer1::ransom_broker::RansomDemandEvent;
+    let Some(id) = parts.get(1).and_then(|s| s.parse::<u32>().ok()) else {
+        println!("Usage: broker <pop_id> [cost]");
+        return;
+    };
+    let cost: u32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(20);
+    let entity = {
+        let mut q = world.query::<bevy_ecs::entity::Entity>();
+        q.iter(world).find(|e| e.index() == id)
+    };
+    let Some(entity) = entity else {
+        println!("No entity with id {id}.");
+        return;
+    };
+    let tick = world
+        .get_resource::<scale::shared::time::SimulationTime>()
+        .map(|t| t.tick)
+        .unwrap_or(0);
+    world.init_resource::<bevy_ecs::event::Events<RansomDemandEvent>>();
+    world
+        .resource_mut::<bevy_ecs::event::Events<RansomDemandEvent>>()
+        .send(RansomDemandEvent {
+            target_pop: entity,
+            cost,
+            deadline_tick: tick + scale::layer1::ransom_broker::RANSOM_DEADLINE_TICKS,
+        });
+    println!("The ransom broker has priced pop #{id} at {cost} hyper-valuable. Run `tick` for the demand to land.");
+}
+
+/// Spec 477 debug: pay_ransom / refuse_ransom / rescue_ransom <pop_id>.
+fn handle_ransom_decision_command(world: &mut World, parts: &[&str], action: &str) {
+    use scale::layer1::ransom_broker::{
+        PayRansomEvent, RefuseRansomEvent, RescueRansomEvent,
+    };
+    let Some(id) = parts.get(1).and_then(|s| s.parse::<u32>().ok()) else {
+        println!("Usage: {action}_ransom <pop_id>");
+        return;
+    };
+    let entity = {
+        let mut q = world.query::<bevy_ecs::entity::Entity>();
+        q.iter(world).find(|e| e.index() == id)
+    };
+    let Some(entity) = entity else {
+        println!("No entity with id {id}.");
+        return;
+    };
+    match action {
+        "pay" => {
+            world.init_resource::<bevy_ecs::event::Events<PayRansomEvent>>();
+            world
+                .resource_mut::<bevy_ecs::event::Events<PayRansomEvent>>()
+                .send(PayRansomEvent { target_pop: entity });
+            println!("Ransom payment offered for pop #{id}. Run `tick` to settle.");
+        }
+        "refuse" => {
+            world.init_resource::<bevy_ecs::event::Events<RefuseRansomEvent>>();
+            world
+                .resource_mut::<bevy_ecs::event::Events<RefuseRansomEvent>>()
+                .send(RefuseRansomEvent { target_pop: entity });
+            println!("Ransom refused for pop #{id}. Run `tick` to settle.");
+        }
+        _ => {
+            world.init_resource::<bevy_ecs::event::Events<RescueRansomEvent>>();
+            world
+                .resource_mut::<bevy_ecs::event::Events<RescueRansomEvent>>()
+                .send(RescueRansomEvent { target_pop: entity });
+            println!("Rescue mission launched for pop #{id}. Run `tick` to learn its fate.");
+        }
     }
 }
 
